@@ -1,0 +1,5 @@
+node_modules/
+mac/dist/
+mac/icons/dmg.tiff
+.DS_Store
+__pycache__/

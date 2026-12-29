@@ -1,0 +1,43 @@
+# 從官方原始碼編譯檔案轉換器 x2t。只有要換引擎版本時才需要跑。
+# 手動執行，或推到 build-x2t 分支。結果會放到 ci/x2t-* 分支。
+name: 編譯轉換器 x2t
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [build-x2t]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: eh, eh: 1 }
+    steps:
+      - uses: actions/checkout@v5
+      - name: 準備編譯工具
+        run: |
+          df -h / | tail -1; nproc; free -g | head -2
+          docker build --tag x2t-toolchain tools/x2t
+      - name: 編譯
+        run: |
+          mkdir -p "$RUNNER_TEMP/work"
+          docker run --rm \
+            --volume "$RUNNER_TEMP/work":/work \
+            --volume "$PWD/tools/x2t":/recipe:ro \
+            --env CORE_TAG=v10.0.0.169 --env JOBS="$(nproc)" --env EH=${{ matrix.eh }} \
+            x2t-toolchain bash /recipe/build.sh
+      - name: 存到分支
+        run: |
+          mkdir out && cp "$RUNNER_TEMP"/work/out/x2t.js "$RUNNER_TEMP"/work/out/x2t.wasm.gz out/
+          cd out && echo "v10.0.0.169 ${{ matrix.name }} $(date -u +%FT%TZ) run ${{ github.run_id }}" > VERSION
+          sha256sum x2t.js x2t.wasm.gz | tee -a VERSION
+          git init -q -b dist && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "x2t v10.0.0.169 (${{ matrix.name }})"
+          git push --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" dist:refs/heads/ci/x2t-${{ matrix.name }}
