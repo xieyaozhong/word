@@ -1,6 +1,7 @@
 // 檔案轉換：把工作交給 convert.worker.js（裡面是 x2t，ONLYOFFICE 的轉換器）。
 
-const IDLE = 2 * 60 * 1000; // 閒置多久就關掉，把記憶體還給系統
+// 閒置多久就關掉，把記憶體還給系統。手機的記憶體少，用太多整個網頁會被關掉。
+const IDLE = matchMedia('(pointer: coarse)').matches ? 15 * 1000 : 2 * 60 * 1000;
 
 export class Converter {
   /**

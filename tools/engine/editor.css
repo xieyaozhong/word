@@ -64,3 +64,29 @@ section.logo, #header-logo, .brendpanel .loading-logo { display: none !important
   --sk-background-toolbar-header-slide: #1d2723;
   --sk-background-toolbar-header-pdf: #1d2723;
 }
+
+/* ---------------------------------------------------------- 手指操作的畫面
+
+   標題列和瀏海由外面的 app 處理。底部橫條要讓開多少，由 app/screen.js 寫進 --safe-bottom；
+   放映投影片時標題列會收起來，上面要讓開的寫在 --safe-top。 */
+:root, :root .safe-areas, :root .sheet-modal {
+  --f7-safe-area-top: 0px !important;
+  --f7-safe-area-bottom: var(--safe-bottom, 0px) !important;
+  --f7-safe-area-left: 0px !important;
+  --f7-safe-area-right: 0px !important;
+  --f7-safe-area-outer-left: 0px !important;
+  --f7-safe-area-outer-right: 0px !important;
+}
+.cell-editor .page.editor .page-content, .slide-editor .page.editor .page-content { padding-bottom: var(--safe-bottom, 0px); }
+
+.pe-preview .pe-preview__top-bar { height: calc(var(--pe-bar-height) + var(--safe-top, 0px)); padding-top: var(--safe-top, 0px); }
+.pe-preview .pe-preview__bottom-bar { height: calc(var(--pe-bar-height) + var(--safe-bottom, 0px)); padding-bottom: var(--safe-bottom, 0px); }
+.pe-preview.bars-hidden .pe-preview__top-bar { transform: translateY(-100%); }
+.pe-preview.bars-hidden .pe-preview__bottom-bar { transform: translateY(100%); }
+.pe-preview__close { white-space: nowrap; }
+
+/* 剪下、複製那一條：原本的陰影大到像整個畫面變暗 */
+.document-menu.popover { box-shadow: 0 6px 18px rgb(0 0 0 / .28) !important; }
+
+/* 還沒點進文字裡就不要畫游標（剛開檔時會畫在紙張外面） */
+.word-editor:not(:has(#area_id:focus)) #id_target_cursor { visibility: hidden !important; }

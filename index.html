@@ -6,6 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="description" content="開啟、編輯 Word、Excel、PowerPoint 和 PDF 檔案。檔案只在你的裝置裡處理，不會上傳。">
 <meta name="theme-color" content="#24564a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="文房">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:title" content="文房">
 <meta property="og:description" content="開啟、編輯 Word、Excel、PowerPoint 和 PDF 檔案。檔案只在你的裝置裡處理，不會上傳。">
 <meta property="og:image" content="https://xieyaozhong.github.io/word/icons/icon-512.png">
@@ -22,6 +25,8 @@
   <symbol id="i-settings" viewBox="0 0 20 20"><path d="M3 6h7m4 0h3M3 14h3m4 0h7"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/></symbol>
   <symbol id="i-more" viewBox="0 0 20 20"><g class="solid"><circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/></g></symbol>
   <symbol id="i-print" viewBox="0 0 20 20"><path d="M6 7.500V3h8v4.500M6 14H3.500V7.500h13V14H14M6 11.500h8V17H6z"/></symbol>
+  <symbol id="i-page" viewBox="0 0 20 20"><rect x="3.500" y="3.500" width="13" height="6" rx="1.500"/><path d="M3.500 13h13M3.500 16.500h9"/></symbol>
+  <symbol id="i-share" viewBox="0 0 20 20"><path d="M10 12.500V2.500M6.800 5.500 10 2.300l3.200 3.200M7 8.500H4.500v9h11v-9H13"/></symbol>
   <symbol id="i-close" viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></symbol>
   <symbol id="i-down" viewBox="0 0 20 20"><path d="m6 8 4 4 4-4"/></symbol>
   <symbol id="i-back" viewBox="0 0 20 20"><path d="M12 4.5 6.5 10l5.5 5.5"/></symbol>
@@ -37,6 +42,7 @@
   </header>
 
   <main>
+    <aside id="install" hidden></aside>
     <section class="mat" aria-label="開啟或新增">
       <button class="thing pouch" id="open" type="button">
         <svg class="art" viewBox="0 0 320 216" preserveAspectRatio="none" aria-hidden="true">
@@ -75,7 +81,7 @@
         <span class="label"><b>新簡報</b><small>.pptx</small></span>
       </button>
 
-      <p class="note"><span class="drag">拖到桌墊上也能打開。</span>檔案只在這台裝置裡處理，不會上傳。</p>
+      <p class="note"><span class="drag">拖到桌墊上也能打開。</span>檔案只在這台裝置裡處理，不會上傳。<span id="ready" role="status" hidden></span></p>
     </section>
 
     <section id="unsaved" hidden>

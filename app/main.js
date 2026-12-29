@@ -3,14 +3,15 @@
 import { Converter } from './convert.js';
 import { ENGINE_URL, Editor, engineReady } from './editor.js';
 import * as files from './files.js';
-import { SAVE_AS, canOpen, extOf, kindOf, nameOf, saveExt, withExt } from './formats.js';
+import { SAVE_AS, baseOf, canOpen, extOf, kindOf, nameOf, saveExt, withExt } from './formats.js';
 import * as home from './home.js';
 import { change, isDark, onSettings, settings } from './settings.js';
+import { fit, follow } from './screen.js';
 import { backups, hold, keep, recent } from './store.js';
-import { ask, h, megabytes, menu, toast, when } from './ui.js';
+import { ask, h, icon, megabytes, menu, toast, when } from './ui.js';
 
 const $ = (selector) => document.querySelector(selector);
-const { mac, canWrite } = files;
+const { mac, canWrite, keeps, touch, ios, installed } = files;
 
 /**
  * 開著的文件。一個視窗一份。
@@ -21,6 +22,12 @@ let opening = null; // 正在開檔時的 AbortController
 const converter = new Converter(ENGINE_URL);
 
 class Cancelled extends Error {}
+
+/** 編輯畫面有兩種：手機用手指操作的，平板和電腦用完整的工具列。手機、平板可以在「更多」裡換。 */
+const phone = touch && Math.min(screen.width, screen.height) < 600;
+const usesTouch = () => touch && (settings.layout === 'auto' ? phone : settings.layout === 'touch');
+/** 開這種檔案要先下載哪一份清單（engine/…/warm.json）。 */
+const parts = (kind) => (usesTouch() && ['word', 'cell', 'slide', 'more'].includes(kind) ? `touch-${kind}` : kind);
 
 // ------------------------------------------------------------------ 畫面
 
@@ -36,7 +43,9 @@ function show(view) {
 function status(text) {
   if (!doc) return;
   $('#doc-name').textContent = doc.name;
-  $('#doc-state').textContent = text ?? (doc.editor?.view ? '唯讀' : doc.dirty ? (canWrite ? '有修改還沒存' : '有修改還沒下載') : doc.fresh ? '還沒存檔' : canWrite ? '已存檔' : '');
+  $('#doc-state').textContent = text ?? (doc.editor?.view ? '唯讀'
+    : doc.dirty ? (keeps ? (doc.kept === doc.editor?.stamp() ? '已存檔' : '有修改') : canWrite ? '有修改還沒存' : '有修改還沒下載')
+      : doc.fresh ? (keeps ? '' : '還沒存檔') : canWrite || keeps ? '已存檔' : '');
   document.title = `${doc.dirty ? '● ' : ''}${doc.name}`;
   mac?.setDocument({ name: doc.name, path: doc.source?.path ?? null, edited: doc.dirty });
 }
@@ -45,6 +54,12 @@ function setDirty(dirty) {
   if (!doc) return;
   doc.dirty = dirty;
   status();
+}
+
+/** 離開之前先收好正在輸入的儲存格。它要收好才算修改，編輯器的通知又會晚一步，所以直接問。 */
+function settle() {
+  const editor = doc?.editor;
+  if (editor?.ready && !editor.view && editor.flush() && editor.modified && !doc.dirty) setDirty(true);
 }
 
 // ------------------------------------------------------------------ 開檔
@@ -56,8 +71,9 @@ function setDirty(dirty) {
  * @param {object|null} [file.source]  檔案在哪裡（files.js）；沒有就是新文件
  * @param {string} [file.id]           「最近的檔案」或備份的編號
  * @param {object} [file.backup]       從備份還原
+ * @param {boolean} [file.dirty]       有沒有還沒存的修改
  */
-async function open({ name, data, source = null, id, fresh = false, backup }) {
+async function open({ name, data, source = null, id, fresh = false, backup, dirty = Boolean(backup) }) {
   if (opening) return;
   const ext = extOf(name);
   if (!canOpen(ext)) return toast(ext ? `打不開 .${ext} 檔案。可以開 Word、Excel、PowerPoint、OpenDocument 和 PDF。` : `「${name}」沒有副檔名，不知道是哪一種檔案。`, { bad: true });
@@ -66,7 +82,7 @@ async function open({ name, data, source = null, id, fresh = false, backup }) {
 
   const { signal } = opening = new AbortController();
   show('desk');
-  doc = { id: id ?? crypto.randomUUID(), name, source, fresh, dirty: Boolean(backup), editor: null, release: () => {} };
+  doc = { id: id ?? crypto.randomUUID(), name, source, fresh, dirty, editor: null, release: () => {} };
   const { id: current } = doc;
   $('#opening').hidden = false;
   $('#opening-name').textContent = name;
@@ -75,7 +91,7 @@ async function open({ name, data, source = null, id, fresh = false, backup }) {
   bar(false);
   status('');
   try {
-    await engineReady(kindOf(ext), (loaded, total) => {
+    await engineReady(parts(kindOf(ext)), (loaded, total) => {
       $('#opening-bar').value = loaded / total;
       $('#opening-note').textContent = `第一次要先下載編輯器，之後不用。\n${megabytes(loaded)} / ${megabytes(total)} MB`;
     });
@@ -85,8 +101,8 @@ async function open({ name, data, source = null, id, fresh = false, backup }) {
     doc.release = hold(current);
     doc.editor = await Editor.open({
       holder: $('#holder'), converter, download: files.fetchRemote, signal,
-      file: { name, data, ext: backup ? 'bin' : undefined, media: backup?.media },
-      settings: { name: settings.name || mac?.userName || '我', dark: isDark(), compact: settings.toolbar === 'compact' || innerWidth < 700, small: innerWidth < 700 },
+      file: { name, data, ext: backup && !backup.whole ? 'bin' : undefined, media: backup?.media, password: backup?.password },
+      settings: { name: settings.name || mac?.userName || '我', dark: isDark(), compact: settings.toolbar === 'compact' || innerWidth < 700, small: innerWidth < 700, narrow: innerWidth < 1100, touch: usesTouch() },
       onSave: save,
       onPassword: async () => {
         setDirty(true);
@@ -100,14 +116,17 @@ async function open({ name, data, source = null, id, fresh = false, backup }) {
     });
     $('#opening').hidden = true;
     bar(true);
-    if (backup) await backups.remove(backup.id);
+    follow(doc.editor);
+    if (keeps) doc.editor.frame.contentWindow.onbeforeunload = null; // 編輯器也會自己問
+    if (backup) doc.kept = doc.editor.stamp(); // 內容就是備份，不用馬上再留一次
     if (!fresh && !backup) {
       const item = await recent.put({ id: doc.id, name, source, size: data.length, data: source ? undefined : data });
       if (item) doc.id = item.id;
       setTimeout(picture, 1200);
     }
     status();
-    doc.editor.focus();
+    if (touch) doc.editor.rest();
+    else doc.editor.focus();
   } catch (error) {
     if (signal.aborted) converter.stop(); // 檔案太大或轉換器卡住時，不要讓它一直跑
     close();
@@ -115,7 +134,8 @@ async function open({ name, data, source = null, id, fresh = false, backup }) {
     home.refresh(actions);
     if (signal.aborted) return;
     console.error(error, error.cause);
-    const reason = error.cause?.exitCode === 90 || error.cause?.exitCode === 91 ? '密碼不對。' : error.offline ? '編輯器還沒下載完，請連上網路再試一次。' : '檔案可能損壞，或不是這種格式。';
+    const reason = error.cause?.exitCode === 90 || error.cause?.exitCode === 91 ? '密碼不對。' : error.offline ? '編輯器還沒下載完，請連上網路再試一次。'
+      : error.unsupported ? `這個瀏覽器或無痕視窗不能編輯，請用${ios ? ' Safari ' : '一般視窗'}打開文房。` : '檔案可能損壞，或不是這種格式。';
     toast(`打不開「${name}」。${reason}`, { bad: true, stay: 9000 });
   } finally {
     opening = null;
@@ -134,12 +154,13 @@ async function picture() {
   const current = doc;
   const thumb = await current?.editor?.thumbnail().catch(() => null);
   if (thumb && doc === current) {
-    await recent.picture(current.id, thumb);
+    await recent.update(current.id, { thumb });
     current.thumb = thumb;
   }
 }
 
 function close() {
+  follow(null);
   doc?.editor?.close();
   doc?.release();
   doc = null;
@@ -149,7 +170,17 @@ function close() {
 /** 離開目前的文件前，先問要不要存。傳回可不可以離開。 */
 async function leave() {
   if (!doc) return true;
-  if (doc.dirty) {
+  settle();
+  if (doc.dirty && keeps) {
+    // 檔案留在文房裡，不用問；萬一轉檔失敗，備份也還在
+    if (!await requestSave() && !await backup()) {
+      const sure = await ask({
+        title: '修改存不下來', body: `「${doc.name}」還沒存好就離開的話，這次的修改會不見。可以先按「分享」傳出去。`,
+        buttons: [{ label: '離開', value: true, danger: true }, { label: '留在這裡', value: false, main: true }],
+      });
+      if (!sure) return false;
+    }
+  } else if (doc.dirty) {
     const answer = await ask({
       title: canWrite ? '要存檔嗎？' : '要下載嗎？', body: `「${doc.name}」有修改還沒${canWrite ? '存' : '下載'}。`,
       buttons: [{ label: '取消', value: 'stay' }, { label: canWrite ? '不要存' : '不要下載', value: 'drop', danger: true }, { label: canWrite ? '存檔' : '下載', value: 'save', main: true }],
@@ -165,6 +196,7 @@ async function leave() {
 async function goHome() {
   if (opening) return opening.abort(); // 不等了，或忘了密碼
   if (!await leave()) return;
+  trace.clear();
   show('home');
   home.refresh(actions);
   scrollTo(0, 0);
@@ -215,7 +247,7 @@ async function save() {
 
 /** 轉檔、寫入、更新紀錄。 */
 async function put(current, { name, source }, ext) {
-  status(canWrite ? '存檔中…' : '準備下載…');
+  status(canWrite || keeps ? '存檔中…' : '準備下載…');
   const stamp = current.editor.stamp();
   const data = await current.editor.export(ext);
   if (source?.path && await mac.changed(source.path, source.stamp)) {
@@ -230,17 +262,98 @@ async function put(current, { name, source }, ext) {
   Object.assign(current, { name, source: place, fresh: false });
   current.editor.ext = ext;
   current.dirty = current.editor.stamp() !== stamp && current.editor.modified; // 存檔途中又改了，就還是「有修改」
-  const item = await recent.put({ id: current.id, name, source: place, size: data.length, data: place ? undefined : data });
+  const item = await recent.put({ id: current.id, name, source: place, size: data.length, data: place ? undefined : data, only: keeps || undefined });
+  if (keeps && !item) throw Object.assign(new Error('存不進瀏覽器'), { name: 'QuotaExceededError' });
+  if (!current.dirty) await backups.remove(current.id);
   if (item) current.id = item.id;
-  await backups.remove(current.id);
   if (!place) keep();
   if (doc === current) {
-    status(canWrite ? `已存檔 ${when(Date.now()).split(' ').pop()}` : '已下載');
+    status(current.dirty ? undefined : canWrite ? `已存檔 ${when(Date.now()).split(' ').pop()}` : keeps ? '已存檔' : '已下載');
     picture();
+  }
+  return data;
+}
+
+/** 手機、平板：打開系統的分享選單，存到「檔案」或傳給別人。print：做成 PDF 去列印。 */
+async function send(ext, { print = false } = {}) {
+  const current = doc;
+  if (!current?.editor || current.saving) return;
+  current.saving = true;
+  try {
+    const { editor } = current;
+    editor.flush();
+    const name = withExt(current.name, ext);
+    let data;
+    if (ext === saveExt(editor.ext) && !editor.view && !print) data = await put(current, { name, source: null }, ext); // 順便存好
+    else {
+      let everything;
+      if (ext === 'pdf' && editor.touch && editor.sheets > 1) {
+        everything = await ask({
+          title: print ? '要列印哪些工作表？' : '要把哪些工作表做成 PDF？',
+          buttons: [{ label: '只要這一張', value: false }, { label: `全部 ${editor.sheets} 張`, value: true, main: true }],
+        });
+        if (everything === undefined) return;
+      }
+      status(ext === 'pdf' ? '正在做成 PDF…' : '準備中…');
+      data = await editor.export(ext, everything);
+      status();
+    }
+    const again = () => ask(print ? {
+      title: '準備好了', body: ios ? '按「列印」打開選單，再往下找「列印」。' : '按「列印」，再選一個能列印的 app。',
+      buttons: [{ label: '取消', value: false }, { label: '列印', value: true, main: true }],
+    } : {
+      title: '檔案準備好了', body: `「${name}」可以存到「檔案」，或傳給別人。`,
+      buttons: [{ label: '取消', value: false }, { label: '分享', value: true, main: true }],
+    });
+    if (print && !await again()) return;
+    await files.share(name, data, again);
+  } catch (error) {
+    status();
+    if (error?.name !== 'AbortError') trouble(error);
+  } finally {
+    current.saving = false;
   }
 }
 
+function print() {
+  if (!doc?.editor) return;
+  if (touch && !mac) send('pdf', { print: true }); // 手機的網頁不能直接印出文件
+  else doc.editor.print();
+}
+
+/** 改檔名（檔案留在文房裡的時候；別的情形由「另存新檔」決定）。 */
+async function rename() {
+  const current = doc;
+  if (!current?.editor) return;
+  const field = h('input', { type: 'text', value: baseOf(current.name), maxlength: '120', autocomplete: 'off', autocapitalize: 'off', enterkeyhint: 'done', 'aria-label': '檔名' });
+  const go = await ask({ title: '檔名', body: h('div', { class: 'field' }, field), buttons: [{ label: '取消', value: false }, { label: '完成', value: true, main: true }] });
+  const name = field.value.replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').trim();
+  if (!go || !name || doc !== current) return;
+  current.name = `${name}.${extOf(current.name)}`;
+  await recent.update(current.id, { name: current.name });
+  if (current.dirty) {
+    current.kept = null;
+    await backup(current);
+  }
+  status();
+}
+
+/** 換成另一種編輯畫面。內容原封不動搬過去，但不能再復原先前的動作。 */
+async function relayout(layout) {
+  const current = doc;
+  if (!current?.editor || opening || current.saving) return;
+  change({ layout });
+  settle();
+  if (current.dirty) await backup(current); // 萬一開不起來，修改還在
+  const { id, name, source, fresh, dirty, editor } = current;
+  const { data, media } = editor.snapshot();
+  const { password } = editor;
+  close();
+  await open({ name, data, source, id, fresh, dirty, backup: { data, media, password } });
+}
+
 async function saveAs(ext) {
+  if (keeps) return send(ext);
   const current = doc;
   if (!current?.editor || current.saving) return;
   current.saving = true;
@@ -270,7 +383,8 @@ function trouble(error) {
     NoModificationAllowedError: '檔案正被別的程式使用。',
     QuotaExceededError: '磁碟空間不夠。',
   };
-  toast(`沒有存成功。${reasons[error.name] ?? error.reason ?? ''}修改還在，可以另存新檔。`, { bad: true, stay: 0, action: { label: '另存新檔', run: () => saveAs(saveExt(doc.editor.ext)) } });
+  if (keeps) toast(`沒有成功。${reasons[error.name] ?? error.reason ?? ''}修改還在，請再試一次。`, { bad: true, stay: 9000 });
+  else toast(`沒有存成功。${reasons[error.name] ?? error.reason ?? ''}修改還在，可以另存新檔。`, { bad: true, stay: 0, action: { label: '另存新檔', run: () => saveAs(saveExt(doc.editor.ext)) } });
 }
 
 // ------------------------------------------------------------------ 備份
@@ -278,28 +392,85 @@ function trouble(error) {
 // 有修改還沒存的時候，每隔幾秒看一次：停下來沒在打字就留一份備份，一直打字也最多隔一分鐘。
 // 視窗當掉或不小心關掉，下次在首頁可以接回來。
 
-let last = { stamp: null, saved: null, time: 0 };
+let last = { stamp: null, time: 0 };
 
 setInterval(async () => {
-  const current = doc;
-  if (!current?.dirty || !current.editor?.ready || current.saving || current.editor.kind === 'pdf') return;
-  const stamp = current.editor.stamp();
+  if (!doc?.dirty || !doc.editor?.ready || doc.saving) return;
+  if (keeps) status();
+  const stamp = doc.editor.stamp();
   const resting = stamp === last.stamp;
   last.stamp = stamp;
-  if (stamp === last.saved || (!resting && Date.now() - last.time < 60000)) return;
-  last.saved = stamp;
+  if (stamp === doc.kept || (!resting && Date.now() - last.time < 60000)) return;
   last.time = Date.now();
-  try {
-    const { data, media } = current.editor.snapshot();
-    await backups.put({ id: current.id, name: withExt(current.name, saveExt(extOf(current.name))), kind: current.editor.kind, source: current.source, when: Date.now(), data, media, thumb: current.thumb });
-    if (doc === current && !current.dirty) await backups.remove(current.id);
-  } catch (error) {
-    console.warn('備份失敗', error);
-  }
+  await backup();
 }, 4000);
 
+/** 留一份備份。傳回現在的內容是不是已經留好了。 */
+async function backup(current = doc) {
+  if (!current?.dirty || !current.editor?.ready || current.editor.kind === 'pdf') return false;
+  const { editor } = current;
+  const stamp = editor.stamp();
+  if (current.kept === stamp) return true;
+  try {
+    const ext = saveExt(editor.ext);
+    // 有密碼的文件，備份也要加密，所以轉成一般的檔案再留
+    const content = editor.password ? { data: await editor.export(ext), whole: true } : editor.snapshot();
+    const saved = await backups.put({ id: current.id, name: withExt(current.name, ext), kind: editor.kind, source: current.source, when: Date.now(), thumb: current.thumb, ...content });
+    if (!saved) return false;
+    current.kept = stamp;
+    if (!current.dirty) await backups.remove(current.id); // 留備份的時候剛好存檔了
+    if (doc === current && keeps && !current.saving) {
+      status();
+      explain();
+    }
+    return true;
+  } catch (error) {
+    console.warn('備份失敗', error);
+    return false;
+  }
+}
+
+/** 第一次在手機上改檔案時說明一次：檔案留在哪裡、怎麼拿出來。 */
+function explain() {
+  try {
+    if (localStorage.getItem('wenfang:told')) return;
+    localStorage.setItem('wenfang:told', '1');
+  } catch { return; }
+  toast('修改會自動存在文房裡。要存到「檔案」或傳給別人，按「分享」。', { stay: 8000 });
+}
+
+// 手機切到別的 app 之後，網頁隨時可能被系統關掉。離開前先留備份，並記下開著哪一份，回來時直接打開。
+const trace = {
+  place: installed ? 'localStorage' : 'sessionStorage',
+  save() { try { window[this.place].setItem('wenfang:open', JSON.stringify({ id: doc.id, when: Date.now() })); } catch { /* 沒有就算了 */ } },
+  clear() { try { window[this.place].removeItem('wenfang:open'); } catch { /* 沒有就算了 */ } },
+  /** 讀出來就清掉：如果就是那份檔案讓網頁當掉，下次才不會一直重來。 */
+  take() {
+    try {
+      const { id, when: time } = JSON.parse(window[this.place].getItem('wenfang:open'));
+      this.clear();
+      return Date.now() - time < 12 * 3600 * 1000 ? id : null;
+    } catch { return null; }
+  },
+};
+
+function leaving() {
+  if (!keeps || !doc?.editor?.ready) return;
+  settle();
+  if (!doc.fresh || doc.dirty) trace.save();
+  backup();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) leaving();
+  else trace.clear(); // 回來了。之後如果在眼前當掉，重新載入時就停在首頁，不要又開同一份
+});
+addEventListener('pagehide', leaving);
+
 addEventListener('beforeunload', (event) => {
-  if (doc?.dirty && !mac) event.preventDefault(); // Mac app 由 onCommand('close') 處理
+  if (keeps) return leaving(); // 會留備份，不用問
+  if (mac) return; // 由 onCommand('close') 處理
+  settle();
+  if (doc?.dirty) event.preventDefault();
 });
 
 // ------------------------------------------------------------------ 動作
@@ -307,7 +478,7 @@ addEventListener('beforeunload', (event) => {
 const actions = {
   async openFile() {
     try {
-      engineReady('word', undefined, 4).catch(() => {}); // 使用者選檔案的時候就先下載
+      engineReady(parts('word'), undefined, 4).catch(() => {}); // 使用者選檔案的時候就先下載
       const file = await files.pickOpen();
       if (file) await open(file);
     } catch (error) {
@@ -319,7 +490,7 @@ const actions = {
     try {
       const response = await fetch(`templates/${path}`);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      await open({ name, data: new Uint8Array(await response.arrayBuffer()), fresh: true });
+      await open({ name: keeps ? await home.freeName(name) : name, data: new Uint8Array(await response.arrayBuffer()), fresh: true });
     } catch (error) {
       home.failed(error, '下載不到範本。請檢查網路後再試一次。');
     }
@@ -327,6 +498,8 @@ const actions = {
 
   async openRecent(item) {
     try {
+      const kept = keeps && await backups.get(item.id); // 上次離開時還沒轉成檔案的修改
+      if (kept) return await actions.openBackup(kept);
       const file = item.source ? await files.reopen(item.source) : { name: item.name, data: await recent.copy(item.id), source: null };
       if (file?.data) return await open({ ...file, id: item.id });
       if (file) throw Object.assign(new Error('沒有複本'), { name: 'NotFoundError' });
@@ -351,7 +524,7 @@ function showSettings() {
     body: [
       h('label', { class: 'field' }, h('span', {}, '你的名字'), h('small', {}, '寫註解、追蹤修訂時顯示。下次開檔生效。'), name),
       choice('theme', '外觀', [['auto', '跟著系統'], ['light', '淺色'], ['dark', '深色']]),
-      choice('toolbar', '工具列（下次開檔生效）', [['full', '完整'], ['compact', '收起來']]),
+      !usesTouch() && choice('toolbar', '工具列（下次開檔生效）', [['full', '完整'], ['compact', '收起來']]),
     ],
     buttons: [{ label: '完成', value: true, main: true }],
   }).then(() => change({ name: name.value.trim() }));
@@ -363,7 +536,7 @@ function showAbout() {
     title: '關於文房', wide: true,
     body: [
       '文房可以開啟、編輯 Word、Excel、PowerPoint 和 PDF 檔案。檔案只在這台裝置裡處理，不會上傳。',
-      h('p', {}, `編輯器是 ONLYOFFICE ${home.engineVersion} 的修改版（2026 年 12 月 29 日修改）。原作是 Ascensio System SIA，以 AGPL-3.0 授權；文房和 ONLYOFFICE、Microsoft 沒有合作關係。`),
+      h('p', {}, `編輯器是 ONLYOFFICE ${home.engineVersion} 的修改版（2026 年 12 月 29 日至 30 日修改）。原作是 Ascensio System SIA，以 AGPL-3.0 授權；文房和 ONLYOFFICE、Microsoft 沒有合作關係。`),
       h('p', {}, '文房也以 AGPL-3.0 公開。', link('https://github.com/xieyaozhong/word', '看原始碼'), '、', link('LICENSE', '授權全文'), '、', link('NOTICE.md', '用到的作品'), '。'),
       h('p', {}, '不負任何擔保責任。重要的檔案請留一份原檔。'),
     ],
@@ -373,20 +546,47 @@ function showAbout() {
 
 // ------------------------------------------------------------------ 接上按鈕
 
+// 按標題列的按鈕就先收起鍵盤。等焦點跑到外面，編輯器又搶回去，iPad 的鍵盤就會收不掉
+if (touch) $('.bar').addEventListener('pointerdown', () => doc?.editor?.unfocus());
 $('#to-home').onclick = goHome;
 $('#save').onclick = () => requestSave();
-$('#print').onclick = () => doc?.editor.print();
-$('#save-as').onclick = ({ currentTarget }) => menu(currentTarget, SAVE_AS[doc.editor.kind].map((ext) => ({ label: nameOf(ext), hint: `.${ext}`, run: () => saveAs(ext) })));
-$('#more').onclick = ({ currentTarget }) => menu(currentTarget, [
-  ...(innerWidth <= 640 && doc?.editor ? [{ label: '列印', run: () => doc.editor.print() }] : []),
-  { label: '深色', checked: isDark(), run: () => change({ theme: isDark() ? 'light' : 'dark' }) },
-  { label: '設定', run: showSettings },
-  '-',
-  { label: '關於與授權', run: showAbout },
-]);
+$('#print').onclick = print;
+$('#save-as').onclick = ({ currentTarget }) => {
+  const { kind, ext } = doc.editor;
+  const list = SAVE_AS[kind].map((type) => ({ label: nameOf(type), hint: `.${type}`, run: () => saveAs(type) }));
+  if (!keeps) return menu(currentTarget, list);
+  // 分享：原本的格式排第一個
+  const own = saveExt(ext);
+  menu(currentTarget, [{ title: '存到「檔案」，或傳給別人' }, { label: nameOf(own), hint: `.${own}`, run: () => saveAs(own) }, ...list.filter(({ hint }) => hint !== `.${own}`)]);
+};
+$('#more').onclick = ({ currentTarget }) => {
+  const { editor } = doc ?? {};
+  const view = editor?.touch && editor.pageView;
+  menu(currentTarget, [
+    keeps && editor && { label: '改檔名', run: rename },
+    innerWidth <= 640 && editor && { label: '列印', run: print },
+    view && { label: '看整頁排版', checked: view.whole, run: view.toggle },
+    touch && ['word', 'cell', 'slide'].includes(editor?.kind) && { label: editor.touch ? '改用完整的工具列' : '改用手指操作的畫面', run: () => relayout(editor.touch ? 'full' : 'touch') },
+    touch && editor && '-',
+    { label: '深色', checked: isDark(), run: () => change({ theme: isDark() ? 'light' : 'dark' }) },
+    { label: '設定', run: showSettings },
+    '-',
+    { label: '關於與授權', run: showAbout },
+  ].filter(Boolean));
+};
+if (keeps) {
+  document.documentElement.classList.add('keeps');
+  $('#save').hidden = true;
+  $('#save-as').classList.add('paper');
+  $('#save-as').replaceChildren(icon('share'), '分享');
+  $('.doc').replaceWith(h('button', { class: 'doc', type: 'button', title: '改檔名', onclick: rename }, ...$('.doc').childNodes));
+}
 $('#open-settings').onclick = showSettings;
 $('#open-about').onclick = showAbout;
-onSettings(() => doc?.editor?.setDark(isDark()));
+onSettings(() => {
+  doc?.editor?.setDark(isDark());
+  setTimeout(fit, 400); // 底下那一條要跟著換顏色
+});
 
 const commands = {
   open: actions.openFile,
@@ -396,7 +596,7 @@ const commands = {
   save: requestSave,
   'save-as': () => doc?.editor && $('#save-as').click(),
   pdf: () => doc?.editor && saveAs('pdf'),
-  print: () => doc?.editor?.print(),
+  print,
   undo: () => doc?.editor?.undo(),
   redo: () => doc?.editor?.redo(),
   home: goHome,
@@ -436,6 +636,29 @@ addEventListener('drop', async (event) => {
 
 home.setUp(actions);
 
+/** 上次切到別的 app 時開著的文件，回來時接著開。 */
+async function resume() {
+  const id = trace.take();
+  if (!id) return;
+  const item = (await recent.list())?.find((entry) => entry.id === id) ?? await backups.get(id);
+  if (item && !doc) await actions.openRecent(item);
+}
+
+/** 裝到主畫面以後第一次打開：先把編輯器都下載好，之後沒有網路也能用。 */
+async function prepare() {
+  const note = $('#ready');
+  try {
+    await engineReady(['word', 'cell', 'slide', 'pdf', 'more'].map(parts), (loaded, total) => {
+      note.hidden = false;
+      note.textContent = `正在下載編輯器（${megabytes(loaded)}／${megabytes(total)} MB），下載完沒有網路也能用。`;
+    }, 4);
+    if (!note.hidden) note.textContent = '編輯器下載好了，沒有網路也能用。';
+  } catch (error) {
+    console.warn(error);
+    note.hidden = true; // 開檔時會再試一次
+  }
+}
+
 if (mac) {
   document.documentElement.classList.add('mac');
   mac.onCommand((name, value) => commands[name]?.(value));
@@ -450,6 +673,10 @@ if (mac) {
     }
   };
   mac.ready();
+} else if (keeps) {
+  keep();
+  resume();
+  if (installed) prepare();
 } else {
   // 裝成 app 之後，從檔案總管點兩下開啟
   window.launchQueue?.setConsumer(async ({ files: [handle] }) => {

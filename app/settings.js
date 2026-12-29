@@ -5,6 +5,7 @@ const DEFAULTS = {
   name: '',            // 顯示在註解和追蹤修訂上
   theme: 'auto',       // auto | light | dark
   toolbar: 'full',     // full | compact
+  layout: 'auto',      // 手機、平板的編輯畫面：auto | touch（手指操作）| full（完整的工具列）
 };
 
 let saved = {};

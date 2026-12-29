@@ -28,11 +28,12 @@ function database() {
   return opening;
 }
 
-async function run(names, mode, work) {
+async function run(names, mode, work, now = false) {
   const db = await database();
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(names, mode);
     const request = work(transaction);
+    if (now) transaction.commit?.(); // 網頁就要被關掉了，不等回覆
     transaction.oncomplete = () => resolve(request?.result);
     transaction.onerror = transaction.onabort = () => reject(transaction.error);
   });
@@ -56,26 +57,34 @@ async function sameFile(a, b) {
   return false;
 }
 
+async function sameData(id, data) {
+  const copy = (await run('copies', 'readonly', (t) => t.objectStore('copies').get(id)))?.data;
+  return copy?.length === data.length && copy.every((value, i) => value === data[i]);
+}
+
 export const recent = {
   list: quietly(async () => (await all('recent')).sort((a, b) => b.when - a.when)),
 
-  /** 記下一個檔案。同一個檔案只會有一筆。data 只有在寫不回原檔時才留複本。 */
-  put: quietly(async ({ id, name, source = null, size, data }) => {
+  /**
+   * 記下一個檔案。同一個檔案只會有一筆。data 只有在寫不回原檔時才留複本。
+   * only：這份複本是唯一的一份（手機存的檔），不能因為清單太長就清掉。
+   */
+  put: quietly(async ({ id, name, source = null, size, data, only }) => {
     const list = await all('recent');
     let old = list.find((item) => item.id === id);
     if (!old && source) for (const item of list) if (await sameFile(item.source, source)) old = item;
-    if (!old && data) old = list.find((item) => !item.source && item.name === name && item.size === size);
-    const item = { ...old, id: old?.id ?? id ?? crypto.randomUUID(), name, source, size: size ?? old?.size, when: Date.now() };
+    if (!old && data) for (const item of list) if (!item.source && item.name === name && item.size === size && (!item.only || await sameData(item.id, data))) old = item;
+    const item = { ...old, id: old?.id ?? id ?? crypto.randomUUID(), name, source, size: size ?? old?.size, when: Date.now(), only: only ?? old?.only };
     await run('recent', 'readwrite', (t) => t.objectStore('recent').put(item));
-    if (data && data.length <= COPY_LIMIT) await run('copies', 'readwrite', (t) => t.objectStore('copies').put({ id: item.id, data, when: item.when }));
+    if (data && (only || data.length <= COPY_LIMIT)) await run('copies', 'readwrite', (t) => t.objectStore('copies').put({ id: item.id, data, when: item.when }));
     await prune();
     return item;
   }),
 
-  /** 補上縮圖。 */
-  picture: quietly(async (id, thumb) => run('recent', 'readwrite', (t) => {
+  /** 補上縮圖，或改名字。 */
+  update: quietly(async (id, values) => run('recent', 'readwrite', (t) => {
     const store = t.objectStore('recent');
-    store.get(id).onsuccess = ({ target }) => target.result && store.put({ ...target.result, thumb });
+    store.get(id).onsuccess = ({ target }) => target.result && store.put({ ...target.result, ...values });
   })),
 
   /** 留在瀏覽器裡的檔案複本。 */
@@ -93,7 +102,7 @@ export const recent = {
 };
 
 async function prune() {
-  const items = (await all('recent')).sort((a, b) => b.when - a.when);
+  const items = (await all('recent')).filter((item) => !item.only).sort((a, b) => b.when - a.when);
   const drop = items.slice(RECENT_LIMIT).map((item) => item.id);
   let total = 0;
   for (const item of items.slice(0, RECENT_LIMIT)) {
@@ -110,7 +119,8 @@ export const backups = {
     const held = new Set((await navigator.locks?.query())?.held?.map((lock) => lock.name));
     return (await all('backups')).filter((item) => !held.has(`文件 ${item.id}`)).sort((a, b) => b.when - a.when);
   }),
-  put: quietly((item) => run('backups', 'readwrite', (t) => t.objectStore('backups').put(item))),
+  get: quietly((id) => run('backups', 'readonly', (t) => t.objectStore('backups').get(id))),
+  put: quietly((item) => run('backups', 'readwrite', (t) => t.objectStore('backups').put(item), true)),
   remove: quietly((id) => run('backups', 'readwrite', (t) => t.objectStore('backups').delete(id))),
 };
 

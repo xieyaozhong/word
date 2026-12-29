@@ -1,8 +1,10 @@
-// 檔案從哪裡來、存到哪裡去。三種情形：
+// 檔案從哪裡來、存到哪裡去。四種情形：
 //
 //   Mac app            直接讀寫檔案（window.wenfang，由 mac/preload.js 提供）
 //   Chrome、Edge       使用者選過的檔案，瀏覽器會給讀寫權限，存檔直接寫回原檔
-//   Safari、手機       瀏覽器不能寫回原檔：存檔改成下載，另外留一份複本在瀏覽器裡
+//   Safari、Firefox    瀏覽器不能寫回原檔：存檔改成下載，另外留一份複本在瀏覽器裡
+//   iPhone、iPad       也不能寫回原檔，又沒有「下載」的習慣：檔案就留在文房裡，
+//                      要傳給別人、放到「檔案」或列印時，打開系統的分享選單
 //
 // source 表示檔案的位置：{ path, stamp }、{ handle } 或 null。
 
@@ -11,7 +13,12 @@ import { OPENABLE, extOf, mimeOf, nameOf, withExt } from './formats.js';
 export const mac = window.wenfang ?? null;
 export const canWrite = Boolean(mac || window.showSaveFilePicker);
 
-const touch = matchMedia('(pointer: coarse)').matches;
+const { userAgent, maxTouchPoints } = navigator;
+export const ios = /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1); // iPad 自稱是 Mac
+export const touch = ios || matchMedia('(pointer: coarse)').matches; // 用手指操作
+export const keeps = touch && !canWrite; // 檔案留在文房裡
+export const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; // 從主畫面打開的
+
 const bytes = async (file) => new Uint8Array(await file.arrayBuffer());
 const cancelled = (error) => error?.name === 'AbortError';
 
@@ -35,9 +42,13 @@ export async function pickOpen() {
   return new Promise((resolve) => {
     const input = document.createElement('input');
     input.type = 'file';
-    if (!touch) input.accept = OPENABLE.map((ext) => `.${ext}`).join(','); // 手機認不得的副檔名會變成不能選，所以不限制
-    input.onchange = async () => resolve(input.files[0] ? { name: input.files[0].name, data: await bytes(input.files[0]), source: null } : null);
-    input.oncancel = () => resolve(null);
+    // 手機認不得的副檔名會變成不能選，所以不限制；iPhone 寫成「任何檔案」才會直接打開「檔案」，不先問要不要拍照
+    input.accept = ios ? 'application/octet-stream' : touch ? '' : OPENABLE.map((ext) => `.${ext}`).join(',');
+    input.hidden = true;
+    document.body.append(input); // 沒放進頁面的話，iPhone 有時會在選檔案的時候就把它收掉
+    const done = (value) => { input.remove(); resolve(value); };
+    input.onchange = async () => done(input.files[0] ? { name: input.files[0].name, data: await bytes(input.files[0]), source: null } : null);
+    input.oncancel = () => done(null);
     input.click();
   });
 }
@@ -110,24 +121,36 @@ export async function write({ name, source }, data) {
     }
     return source;
   }
-  await download(name, data);
+  if (!keeps) download(new File([data], name, { type: mimeOf(extOf(name)) }));
   return null;
 }
 
-/** 交給使用者：手機用分享選單（可以存到「檔案」或傳給別人），電腦用下載。 */
-export async function download(name, data) {
+/**
+ * 打開系統的分享選單：存到「檔案」、傳給別人、列印都在裡面。
+ * 瀏覽器只准許在使用者剛點過的時候分享。準備檔案花太久，就要請他再點一次。
+ * @param {string} name
+ * @param {Uint8Array} data
+ * @param {() => Promise<boolean>} again  請使用者再點一次；傳回他要不要
+ */
+export async function share(name, data, again) {
   const file = new File([data], name, { type: mimeOf(extOf(name)) });
-  if (touch && navigator.canShare?.({ files: [file] })) {
-    try {
-      return await navigator.share({ files: [file] });
-    } catch (error) {
-      if (cancelled(error)) throw error;
-      // 有些瀏覽器要剛點過才能分享；改用下載
-    }
+  if (!navigator.canShare?.({ files: [file] })) {
+    if (ios && installed) throw new Error('不能分享'); // 主畫面上的 app 一下載，就會跳到回不來的預覽畫面
+    return download(file);
   }
+  try {
+    await navigator.share({ files: [file] });
+  } catch (error) {
+    if (error?.name !== 'NotAllowedError') throw error;
+    if (!await again()) throw new DOMException('取消了', 'AbortError');
+    await navigator.share({ files: [file] });
+  }
+}
+
+function download(file) {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(file);
-  link.download = name;
+  link.download = file.name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 60000);
 }

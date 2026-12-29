@@ -1,8 +1,9 @@
 # 文房
 
-在 Mac 上開啟、編輯 Word、Excel、PowerPoint 和 PDF 檔案。不用安裝 Office，檔案只在你的電腦裡處理，不會上傳。
+在 Mac、iPhone 和 iPad 上開啟、編輯 Word、Excel、PowerPoint 和 PDF 檔案。不用安裝 Office，檔案只在你的裝置裡處理，不會上傳。
 
 - **[下載 Mac app](https://github.com/xieyaozhong/word/releases)**（macOS 13 以上，Apple 晶片和 Intel 都能用）
+- **[裝到 iPhone、iPad](#裝到-iphoneipad)**（iOS 16.4 以上，不用經過 App Store）
 - **[直接用網頁版](https://xieyaozhong.github.io/word/)**（電腦、手機都能開）
 
 ![在文房裡編輯 Word 檔案](docs/word.webp)
@@ -16,6 +17,20 @@
 第 2、3 步只要做一次。會有這個警告，是因為文房沒有付費加入 Apple 的開發者計畫，沒有經過 Apple 公證。
 
 第一次打開時，文房會問要不要設為 Word、Excel、PowerPoint 檔案的預設程式。設定之後，在 Finder 點兩下檔案就會用文房打開。之後也能從選單列的「文房」裡設定。
+
+## 裝到 iPhone、iPad
+
+用 Safari 打開 <https://xieyaozhong.github.io/word/>，按畫面上的「怎麼裝」，會依照你的 Safari 版本說明要按哪裡：
+
+1. 按「分享」。iPhone 上通常收在網址左邊（iOS 27）或右邊（iOS 26）的選單裡，iPad 在右上角。
+2. 把選單往上拉，按「加入主畫面」。沒看到的話，先按下面那排最後的「檢視較多」或「更多」。
+3. 按右上角的「加入」。
+
+之後從主畫面打開文房。第一次打開會下載大約 80 MB 的編輯器，下載完沒有網路也能用。
+
+- iPhone 預設用手指操作的畫面，iPad 預設用和電腦一樣的完整工具列。在右上角的「⋯」裡可以換。
+- 檔案和修改會自動留在文房裡。要存到「檔案」、傳給別人或列印，按「分享」。
+- Apple 不讓網頁 app 接收別的 app 傳來的檔案，所以在「檔案」或 LINE 裡點檔案不會用文房打開，要在文房裡按「開啟檔案」來選。
 
 ## 能做什麼
 
@@ -41,21 +56,23 @@
 ## 網頁版
 
 - 第一次開檔要下載大約 50 MB 的編輯器，之後就不用再下載，沒有網路也能用。
-- Chrome 和 Edge 可以直接存回原檔。Safari 和手機的瀏覽器不能寫回檔案，存檔會變成下載。
+- Chrome 和 Edge 可以直接存回原檔。Mac 的 Safari 不能寫回檔案，存檔會變成下載。
+- 手機上的檔案會留在瀏覽器裡。Safari 會清掉一陣子沒用的網站資料，常用的話請裝到主畫面。
 
 ## 給開發者
 
 網頁版沒有建置步驟，整個專案就是網站：
 
 ```
-python3 tests/serve.py     # 開 http://127.0.0.1:8811/word/
+python3 tests/serve.py          # 開 http://127.0.0.1:8811/word/
+python3 tests/phone.py 畫面/    # 用 WebKit 假裝成 iPhone 和 iPad 試用一遍（要先裝 playwright）
 ```
 
 | 目錄 | 內容 |
 | --- | --- |
 | `app/`、`index.html`、`sw.js` | 文房自己的程式：首頁、開檔存檔、備份，以及在瀏覽器裡扮演文件伺服器 |
 | `engine/` | 組好的編輯引擎。不要直接改，由 `tools/engine/build.sh` 產生 |
-| `tools/` | 組引擎、編譯轉換器、做範本和圖示的程式 |
+| `tools/` | 組引擎、編譯轉換器、做範本和圖示的程式。手機的編輯畫面在 `tools/mobile/` |
 | `mac/` | Mac app（Electron），畫面和網頁版是同一份程式 |
 | `templates/` | 空白檔案和範本，由 `tools/templates/make.py` 產生 |
 

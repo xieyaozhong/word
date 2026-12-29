@@ -76,14 +76,22 @@ OFFICIAL = [
 ]
 # 圖表、圖案、動畫、樣式、選單的名稱在 names.json：看英文決定，跟著 Office 的中文版走，
 # 熟悉 Word 的人才找得到。同一個英文字在不同地方意思不同，所以分段，每段寫明用在哪些句子（keys）。
+# names-touch.json 是手機、平板用的觸控介面，畫面小，句子要短。
 plain = lambda english: ' '.join(english.lower().split())
-NAMES = [(re.compile(part['keys']), {plain(a): b for a, b in part['names'].items()})
-         for part in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'names.json'), encoding='utf-8'))]
 
 
-def named(key, english):
+def table(file):
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), file)
+    return [(re.compile(part['keys']), {plain(a): b for a, b in part['names'].items()}) for part in json.load(open(path, encoding='utf-8'))]
+
+
+NAMES = {'main': table('names.json')}
+NAMES['mobile'] = table('names-touch.json') + NAMES['main']
+
+
+def named(kind, key, english):
     text = plain(english)
-    for keys, names in NAMES:
+    for keys, names in NAMES[kind]:
         if not keys.search(key):
             continue
         if text in names:
@@ -111,6 +119,7 @@ def localize(text, english):
 
 
 def fill(folder):
+    kind = 'mobile' if '/mobile/' in folder else 'main'
     paths = {l: os.path.join(folder, f'{l}.json') for l in ('en', 'zh', 'zh-tw')}
     if not all(os.path.exists(p) for p in paths.values()):
         return
@@ -121,7 +130,7 @@ def fill(folder):
         for key, value in e.items():
             if isinstance(value, dict):
                 walk(value, z.get(key, {}), t.setdefault(key, {}), f'{path}{key}.')
-            elif isinstance(value, str) and (name := named(path + key, value)):
+            elif isinstance(value, str) and (name := named(kind, path + key, value)) is not None:
                 done[1] += name != t.get(key)
                 t[key] = name
             elif isinstance(value, str) and t.get(key, value) != value:

@@ -1,0 +1,572 @@
+diff --git a/apps/common/mobile/lib/controller/ContextMenu.jsx b/apps/common/mobile/lib/controller/ContextMenu.jsx
+index 9b04554d..af625725 100644
+--- a/apps/common/mobile/lib/controller/ContextMenu.jsx
++++ b/apps/common/mobile/lib/controller/ContextMenu.jsx
+@@ -35,6 +35,7 @@
+ 
+ import React, { Component, Fragment } from 'react';
+ import { f7 } from 'framework7-react';
++import { flushSync } from 'react-dom';
+ import { Device } from '../../../../common/mobile/utils/device';
+ 
+ import ContextMenuView, { idContextMenuElement, ActionsWithExtraItems } from '../view/ContextMenu';
+@@ -144,7 +145,7 @@ class ContextMenuController extends Component {
+ 
+             const items = this.initMenuItems();
+             const extraItems = this.initExtraItems();
+-            this.setState({ items, extraItems });
++            flushSync(() => this.setState({ items, extraItems })); // 2026-12-29 文房：先畫好選項再量大小，位置才會對
+ 
+             if ( items.length > 0 ) {
+                 const api = Common.EditorApi.get();
+diff --git a/apps/common/mobile/lib/controller/Themes.jsx b/apps/common/mobile/lib/controller/Themes.jsx
+index ecb1053f..3ac3609d 100644
+--- a/apps/common/mobile/lib/controller/Themes.jsx
++++ b/apps/common/mobile/lib/controller/Themes.jsx
+@@ -171,6 +171,8 @@ export const ThemesProvider = props => {
+         else onEngineCreated(api);
+     }
+ 
++    window.wenfangTheme = dark => changeTheme(dark ? 'dark' : 'light'); // 2026-12-29 文房：由 app 決定亮色或暗色
++
+     return (
+         <ThemesContext.Provider value={{
+             changeTheme,
+diff --git a/apps/common/mobile/lib/view/collaboration/Review.jsx b/apps/common/mobile/lib/view/collaboration/Review.jsx
+index 76a83bf7..51c15178 100644
+--- a/apps/common/mobile/lib/view/collaboration/Review.jsx
++++ b/apps/common/mobile/lib/view/collaboration/Review.jsx
+@@ -59,7 +59,7 @@ const PageReview = props => {
+     const { t } = useTranslation();
+     const _t = t('Common.Collaboration', {returnObjects: true});
+     const isProtected = props.isProtected;
+-    const isDisableAllSettings = props.isReviewOnly || props.displayMode === "final" || props.displayMode === "original";
++    const isDisableAllSettings = props.isReviewOnly || [1, 2].includes(props.displayMode); // 2026-12-30 文房：顯示方式現在是數字（1 完稿、2 原稿），不是 'final' 這些字
+     const canReview = !!props.canReview;
+ 
+     return (
+@@ -172,8 +172,8 @@ const PageReviewChange = inject("storeAppOptions")(observer(props => {
+     const _t = t('Common.Collaboration', {returnObjects: true});
+     const change = props.change;
+     const displayMode = props.displayMode;
+-    const isLockAcceptReject = (!change || (change && !change.editable) || (displayMode === "final" || displayMode === "original") || !props.canReview);
+-    const isLockPrevNext = (displayMode === "final" || displayMode === "original");
++    const isLockAcceptReject = (!change || (change && !change.editable) || [1, 2].includes(displayMode) || !props.canReview);
++    const isLockPrevNext = [1, 2].includes(displayMode);
+     const appOptions = props.storeAppOptions;
+     const isProtected = appOptions.isProtected;
+ 
+diff --git a/apps/common/mobile/utils/htmlutils.js b/apps/common/mobile/utils/htmlutils.js
+index 91756766..21e7cea9 100644
+--- a/apps/common/mobile/utils/htmlutils.js
++++ b/apps/common/mobile/utils/htmlutils.js
+@@ -61,6 +61,7 @@ function isLocalStorageAvailable() {
+ {
+     let lang = (/(?:&|^)lang=([^&]+)&?/i).exec(window.location.search.substring(1));
+     lang = ((lang && lang[1]) || window.Common.Locale.defaultLang).split(/[\-\_]/)[0];
++    if (/(?:&|^)lang=zh-(?:tw|hk|hant)/i.test(window.location.search.substring(1))) lang = 'zh-tw'; // 2026-12-29 文房：繁體中文
+     Common.Locale.currentLang = lang;
+     Common.Locale.isCurrentLangRtl = lang && (/^(ar|he|ur)$/i.test(lang));
+ }
+diff --git a/apps/documenteditor/mobile/src/controller/Main.jsx b/apps/documenteditor/mobile/src/controller/Main.jsx
+index 0adf2697..bd27da59 100644
+--- a/apps/documenteditor/mobile/src/controller/Main.jsx
++++ b/apps/documenteditor/mobile/src/controller/Main.jsx
+@@ -1207,8 +1207,8 @@ class MainController extends Component {
+                 storeAppOptions.canComments && this.api.asc_setRestriction(Asc.c_oAscRestrictionType.OnlyComments);
+                 storeAppOptions.canFillForms && this.api.asc_setRestriction(Asc.c_oAscRestrictionType.OnlyForms);
+             } else {
+-                // this.api.asc_setRestriction(Asc.c_oAscRestrictionType.None);
+-                this.api.asc_setRestriction(Asc.c_oAscRestrictionType.View);
++                // 2026-12-29 文房：開檔就能編輯（forceView: false）時，不要又鎖回唯讀
++                this.api.asc_setRestriction(storeAppOptions.isViewer ? Asc.c_oAscRestrictionType.View : Asc.c_oAscRestrictionType.None);
+             }
+         }
+     };
+diff --git a/apps/documenteditor/mobile/src/controller/Search.jsx b/apps/documenteditor/mobile/src/controller/Search.jsx
+index 894719cd..124cefb0 100644
+--- a/apps/documenteditor/mobile/src/controller/Search.jsx
++++ b/apps/documenteditor/mobile/src/controller/Search.jsx
+@@ -76,7 +76,7 @@ class SearchSettings extends SearchSettingsView {
+                     </Navbar>
+                     <List>
+                         <ListItem radio title={_t.textFind} name="find-replace-checkbox" checked={!this.state.useReplace || isViewer} onClick={e => this.onFindReplaceClick('find')} />
+-                        {isEdit && displayMode === 'markup' && !isViewer && !isVersionHistoryMode ? [
++                        {isEdit && ![1, 2].includes(displayMode) && !isViewer && !isVersionHistoryMode ? [ // 2026-12-30 文房：顯示方式現在是數字（1 完稿、2 原稿），不是 'final' 這些字
+                             <ListItem key="replace" radio title={_t.textFindAndReplace} name="find-replace-checkbox" checked={this.state.useReplace} 
+                                 onClick={e => this.onFindReplaceClick('replace')} />, 
+                             <ListItem key="replace-all" radio title={_t.textFindAndReplaceAll} name="find-replace-checkbox" checked={this.state.isReplaceAll}
+diff --git a/apps/documenteditor/mobile/src/controller/Toolbar.jsx b/apps/documenteditor/mobile/src/controller/Toolbar.jsx
+index e0a06d8b..79a494ef 100644
+--- a/apps/documenteditor/mobile/src/controller/Toolbar.jsx
++++ b/apps/documenteditor/mobile/src/controller/Toolbar.jsx
+@@ -50,7 +50,7 @@ const ToolbarController = inject('storeAppOptions', 'users', 'storeReview', 'sto
+     const isViewer = appOptions.isViewer;
+     const isDisconnected = props.users.isDisconnected;
+     const displayMode = props.storeReview.displayMode;
+-    const stateDisplayMode = displayMode == "final" || displayMode == "original" ? true : false;
++    const stateDisplayMode = [1, 2].includes(displayMode); // 2026-12-30 文房：顯示方式現在是數字（1 完稿、2 原稿），不是 'final' 這些字
+     const displayCollaboration = props.users.hasEditUsers || appOptions.canViewComments || appOptions.canReview || appOptions.canViewReview;
+     const objectLocked = props.storeFocusObjects.objectLocked;
+     const storeToolbarSettings = props.storeToolbarSettings;
+@@ -310,6 +310,9 @@ const ToolbarController = inject('storeAppOptions', 'users', 'storeReview', 'sto
+         api.ChangeReaderMode();
+     }
+ 
++    // 2026-12-29 文房：讓 app 的選單也能切換行動檢視（重新排版、字比較大）和整頁檢視
++    window.wenfangView = { available: appOptions.isMobileViewAvailable, mobile: appOptions.isMobileView, toggle: changeMobileView };
++
+     const forceDesktopMode = () => {
+         f7.dialog.create({
+             text: t('Settings.textRestartApplication'),
+diff --git a/apps/documenteditor/mobile/src/lib/i18n.js b/apps/documenteditor/mobile/src/lib/i18n.js
+index 94abceaf..f598fc6c 100644
+--- a/apps/documenteditor/mobile/src/lib/i18n.js
++++ b/apps/documenteditor/mobile/src/lib/i18n.js
+@@ -43,6 +43,8 @@ i18n.use(initReactI18next)
+         lng: Common.Locale.currentLang,
+         fallbackLng: Common.Locale.defaultLang,
+         escapeValue: false,
++        lowerCaseLng: true, // 2026-12-29 文房：檔名是 zh-tw.json
++        load: 'currentOnly',
+         backend: {
+             loadPath: './locale/{{lng}}.json'
+         },
+diff --git a/apps/documenteditor/mobile/src/page/main.jsx b/apps/documenteditor/mobile/src/page/main.jsx
+index 2ace1956..d8451f29 100644
+--- a/apps/documenteditor/mobile/src/page/main.jsx
++++ b/apps/documenteditor/mobile/src/page/main.jsx
+@@ -108,7 +108,7 @@ const MainPage = inject('storeDocumentInfo', 'users', 'storeAppOptions', 'storeV
+                 customLogoUrl = logo.url;
+             }
+         } else {
+-            isHideLogo = false;
++            isHideLogo = true; // 2026-12-29 文房：商標不在授權範圍內，出處改用文字寫在 app 裡
+         }
+     }
+ 
+diff --git a/apps/documenteditor/mobile/src/store/textSettings.js b/apps/documenteditor/mobile/src/store/textSettings.js
+index ee0505d8..e84beea0 100644
+--- a/apps/documenteditor/mobile/src/store/textSettings.js
++++ b/apps/documenteditor/mobile/src/store/textSettings.js
+@@ -140,14 +140,14 @@ export class storeTextSettings {
+         this.thumbCanvas = document.createElement('canvas');
+         this.thumbContext = this.thumbCanvas.getContext('2d');
+         const lang = (Common.Locale.currentLang || '').toLowerCase();
+-        const eaSprite = (lang === 'zh' || lang === 'ja' || lang === 'ko');
++        const eaSprite = /^(zh(-tw)?|ja|ko)$/.test(lang); // 2026-12-29 文房：繁體中文也用中文字型名稱
+         const sprite = eaSprite ? 'fonts_thumbnail_ea' : 'fonts_thumbnail';
+         this.thumbs = [
+-        {ratio: 1, path: `../../../../../sdkjs/common/Images/${sprite}.png`, width: this.iconWidth, height: this.iconHeight},
+-        {ratio: 1.25, path: `../../../../../sdkjs/common/Images/${sprite}@1.25x.png`, width: this.iconWidth * 1.25, height: this.iconHeight * 1.25},
+-        {ratio: 1.5, path: `../../../../../sdkjs/common/Images/${sprite}@1.5x.png`, width: this.iconWidth * 1.5, height: this.iconHeight * 1.5},
+-        {ratio: 1.75, path: `../../../../../sdkjs/common/Images/${sprite}@1.75x.png`, width: this.iconWidth * 1.75, height: this.iconHeight * 1.75},
+-        {ratio: 2, path: `../../../../../sdkjs/common/Images/${sprite}@2x.png`, width: this.iconWidth * 2, height: this.iconHeight * 2}
++        {ratio: 1, path: `../../../../sdkjs/common/Images/${sprite}.png`, width: this.iconWidth, height: this.iconHeight},
++        {ratio: 1.25, path: `../../../../sdkjs/common/Images/${sprite}@1.25x.png`, width: this.iconWidth * 1.25, height: this.iconHeight * 1.25},
++        {ratio: 1.5, path: `../../../../sdkjs/common/Images/${sprite}@1.5x.png`, width: this.iconWidth * 1.5, height: this.iconHeight * 1.5},
++        {ratio: 1.75, path: `../../../../sdkjs/common/Images/${sprite}@1.75x.png`, width: this.iconWidth * 1.75, height: this.iconHeight * 1.75},
++        {ratio: 2, path: `../../../../sdkjs/common/Images/${sprite}@2x.png`, width: this.iconWidth * 2, height: this.iconHeight * 2}
+         ];
+ 
+         const applicationPixelRatio = Common.Utils.applicationPixelRatio();
+diff --git a/apps/documenteditor/mobile/src/view/settings/DocumentSettings.jsx b/apps/documenteditor/mobile/src/view/settings/DocumentSettings.jsx
+index f3c2623f..9d4abe30 100644
+--- a/apps/documenteditor/mobile/src/view/settings/DocumentSettings.jsx
++++ b/apps/documenteditor/mobile/src/view/settings/DocumentSettings.jsx
+@@ -253,7 +253,7 @@ const PageDocumentSettings = props => {
+ 
+     const storeSettings = props.storeDocumentSettings;
+     const storeApplicationSettings = props.storeApplicationSettings;
+-    const displayMode = props.storeReview.displayMode;
++    const displayMode = props.storeReview.displayMode; // 2026-12-30 文房：顯示方式現在是數字（1 完稿、2 原稿），不是 'final' 這些字
+     const isNonprintingCharacters = storeApplicationSettings.isNonprintingCharacters;
+     const isHiddenTableBorders = storeApplicationSettings.isHiddenTableBorders;
+ 
+@@ -305,7 +305,7 @@ const PageDocumentSettings = props => {
+             </List>
+             <BlockTitle>{_t.textDisplayGroup}</BlockTitle>
+             <List className='no-margin-bottom'>
+-                <ListItem title={_t.textNoCharacters} disabled={displayMode !== 'markup'}>{/*ToDo: if (DisplayMode == "final" || DisplayMode == "original") {disabled} */}
++                <ListItem title={_t.textNoCharacters} disabled={[1, 2].includes(displayMode)}>{/*ToDo: if (DisplayMode == "final" || DisplayMode == "original") {disabled} */}
+                     <Toggle checked={isNonprintingCharacters}
+                             onToggleChange={() => {
+                                 storeApplicationSettings.changeNoCharacters(!isNonprintingCharacters);
+@@ -313,7 +313,7 @@ const PageDocumentSettings = props => {
+                             }}
+                     />
+                 </ListItem>
+-                <ListItem title={_t.textHiddenTableBorders} disabled={displayMode !== 'markup'}>{/*ToDo: if (DisplayMode == "final" || DisplayMode == "original") {disabled} */}
++                <ListItem title={_t.textHiddenTableBorders} disabled={[1, 2].includes(displayMode)}>{/*ToDo: if (DisplayMode == "final" || DisplayMode == "original") {disabled} */}
+                     <Toggle checked={isHiddenTableBorders}
+                             onToggleChange={() => {
+                                 storeApplicationSettings.changeShowTableEmptyLine(!isHiddenTableBorders);
+diff --git a/apps/documenteditor/mobile/src/view/settings/SettingsPage.jsx b/apps/documenteditor/mobile/src/view/settings/SettingsPage.jsx
+index 81949e1c..0fae1950 100644
+--- a/apps/documenteditor/mobile/src/view/settings/SettingsPage.jsx
++++ b/apps/documenteditor/mobile/src/view/settings/SettingsPage.jsx
+@@ -134,9 +134,9 @@ const SettingsPage = inject("storeAppOptions", "storeReview", "storeDocumentInfo
+             _canPrint = _canDownload = _canDownloadOrigin = false;
+     } else {
+         _isEdit = appOptions.isEdit;
+-        _canDownload = appOptions.canDownload;
+-        _canDownloadOrigin = appOptions.canDownloadOrigin;
+-        _canPrint = appOptions.canPrint;
++        _canDownload = false; // 2026-12-29 文房：存檔、輸出、列印都在 app 的標題列
++        _canDownloadOrigin = false; // 2026-12-29 文房：存檔、輸出、列印都在 app 的標題列
++        _canPrint = false; // 2026-12-29 文房：存檔、輸出、列印都在 app 的標題列
+         _canRequestSaveAs = _canDownload && appOptions.canRequestSaveAs;
+ 
+         if (appOptions.customization && appOptions.canBrandingExt) {
+@@ -166,7 +166,7 @@ const SettingsPage = inject("storeAppOptions", "storeReview", "storeDocumentInfo
+                             }
+                         </ListItem>
+                     }
+-                    {!appOptions.canLiveView && !isForm &&
++                    {false && !isForm && // 2026-12-29 文房：存檔在 app 的標題列
+                         <List>
+                             <ListItem title={_t.textAutoSaveDocument}>
+                                 <SvgIcon slot="media" symbolId={isRtl ? IconAutosaveRtl.id : IconAutosave.id} className={'icon icon-svg'} />
+diff --git a/apps/presentationeditor/mobile/src/controller/Preview.jsx b/apps/presentationeditor/mobile/src/controller/Preview.jsx
+index 5167fb49..41dd15ed 100644
+--- a/apps/presentationeditor/mobile/src/controller/Preview.jsx
++++ b/apps/presentationeditor/mobile/src/controller/Preview.jsx
+@@ -69,8 +69,10 @@ const PreviewController = inject('storeToolbarSettings')(observer(props => {
+ 
+         show();
+         onDocumentReady();
++        window.parent.wenfangShow?.(true); // 2026-12-29 文房：iPhone 不能全螢幕，請 app 先收起標題列
+ 
+         return () => {
++            window.parent.wenfangShow?.(false);
+             const api = Common.EditorApi.get();
+ 
+             api.asc_unregisterCallback('asc_onEndDemonstration', onEndDemonstration);
+diff --git a/apps/presentationeditor/mobile/src/lib/i18n.js b/apps/presentationeditor/mobile/src/lib/i18n.js
+index 94abceaf..f598fc6c 100644
+--- a/apps/presentationeditor/mobile/src/lib/i18n.js
++++ b/apps/presentationeditor/mobile/src/lib/i18n.js
+@@ -43,6 +43,8 @@ i18n.use(initReactI18next)
+         lng: Common.Locale.currentLang,
+         fallbackLng: Common.Locale.defaultLang,
+         escapeValue: false,
++        lowerCaseLng: true, // 2026-12-29 文房：檔名是 zh-tw.json
++        load: 'currentOnly',
+         backend: {
+             loadPath: './locale/{{lng}}.json'
+         },
+diff --git a/apps/presentationeditor/mobile/src/page/main.jsx b/apps/presentationeditor/mobile/src/page/main.jsx
+index 52048ed4..954e5966 100644
+--- a/apps/presentationeditor/mobile/src/page/main.jsx
++++ b/apps/presentationeditor/mobile/src/page/main.jsx
+@@ -209,7 +209,7 @@ class MainPage extends Component {
+                     customLogoUrl = logo.url;
+                 }
+             } else {
+-                isHideLogo = false;
++                isHideLogo = true; // 2026-12-29 文房：商標不在授權範圍內，出處改用文字寫在 app 裡
+             }
+         }
+ 
+diff --git a/apps/presentationeditor/mobile/src/store/textSettings.js b/apps/presentationeditor/mobile/src/store/textSettings.js
+index 268c0e36..af758c60 100644
+--- a/apps/presentationeditor/mobile/src/store/textSettings.js
++++ b/apps/presentationeditor/mobile/src/store/textSettings.js
+@@ -1,38 +1,38 @@
+-/*
+- * Copyright (C) Ascensio System SIA, 2009-2026
+- *
+- * This program is a free software product. You can redistribute it and/or
+- * modify it under the terms of the GNU Affero General Public License (AGPL)
+- * version 3 as published by the Free Software Foundation, together with the
+- * additional terms provided in the LICENSE file.
+- *
+- * This program is distributed WITHOUT ANY WARRANTY; without even the implied
+- * warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. For
+- * details, see the GNU AGPL at: https://www.gnu.org/licenses/agpl-3.0.html
+- *
+- * You can contact Ascensio System SIA by email at info@onlyoffice.com
+- * or by postal mail at 20A-6 Ernesta Birznieka-Upisha Street, Riga,
+- * LV-1050, Latvia, European Union.
+- *
+- * The interactive user interfaces in modified versions of the Program
+- * are required to display Appropriate Legal Notices in accordance with
+- * Section 5 of the GNU AGPL version 3.
+- *
+- * No trademark rights are granted under this License.
+- *
+- * All non-code elements of the Product, including illustrations,
+- * icon sets, and technical writing content, are licensed under the
+- * Creative Commons Attribution-ShareAlike 4.0 International License:
+- * https://creativecommons.org/licenses/by-sa/4.0/legalcode
+- *
+- * This license applies only to such non-code elements and does not
+- * modify or replace the licensing terms applicable to the Program's
+- * source code, which remains licensed under the GNU Affero General
+- * Public License v3.
+- *
+- * SPDX-License-Identifier: AGPL-3.0-only
+- */
+-
++/*
++ * Copyright (C) Ascensio System SIA, 2009-2026
++ *
++ * This program is a free software product. You can redistribute it and/or
++ * modify it under the terms of the GNU Affero General Public License (AGPL)
++ * version 3 as published by the Free Software Foundation, together with the
++ * additional terms provided in the LICENSE file.
++ *
++ * This program is distributed WITHOUT ANY WARRANTY; without even the implied
++ * warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. For
++ * details, see the GNU AGPL at: https://www.gnu.org/licenses/agpl-3.0.html
++ *
++ * You can contact Ascensio System SIA by email at info@onlyoffice.com
++ * or by postal mail at 20A-6 Ernesta Birznieka-Upisha Street, Riga,
++ * LV-1050, Latvia, European Union.
++ *
++ * The interactive user interfaces in modified versions of the Program
++ * are required to display Appropriate Legal Notices in accordance with
++ * Section 5 of the GNU AGPL version 3.
++ *
++ * No trademark rights are granted under this License.
++ *
++ * All non-code elements of the Product, including illustrations,
++ * icon sets, and technical writing content, are licensed under the
++ * Creative Commons Attribution-ShareAlike 4.0 International License:
++ * https://creativecommons.org/licenses/by-sa/4.0/legalcode
++ *
++ * This license applies only to such non-code elements and does not
++ * modify or replace the licensing terms applicable to the Program's
++ * source code, which remains licensed under the GNU Affero General
++ * Public License v3.
++ *
++ * SPDX-License-Identifier: AGPL-3.0-only
++ */
++
+ import {action, observable, computed, makeObservable} from 'mobx';
+ import CThumbnailLoader from '../../../../common/mobile/utils/CThumbnailLoader';
+ 
+@@ -144,14 +144,14 @@ export class storeTextSettings {
+         this.thumbCanvas = document.createElement('canvas');
+         this.thumbContext = this.thumbCanvas.getContext('2d');
+         const lang = (Common.Locale.currentLang || '').toLowerCase();
+-        const eaSprite = (lang === 'zh' || lang === 'ja' || lang === 'ko');
++        const eaSprite = /^(zh(-tw)?|ja|ko)$/.test(lang); // 2026-12-29 文房：繁體中文也用中文字型名稱
+         const sprite = eaSprite ? 'fonts_thumbnail_ea' : 'fonts_thumbnail';
+         this.thumbs = [
+-        {ratio: 1, path: `../../../../../sdkjs/common/Images/${sprite}.png`, width: this.iconWidth, height: this.iconHeight},
+-        {ratio: 1.25, path: `../../../../../sdkjs/common/Images/${sprite}@1.25x.png`, width: this.iconWidth * 1.25, height: this.iconHeight * 1.25},
+-        {ratio: 1.5, path: `../../../../../sdkjs/common/Images/${sprite}@1.5x.png`, width: this.iconWidth * 1.5, height: this.iconHeight * 1.5},
+-        {ratio: 1.75, path: `../../../../../sdkjs/common/Images/${sprite}@1.75x.png`, width: this.iconWidth * 1.75, height: this.iconHeight * 1.75},
+-        {ratio: 2, path: `../../../../../sdkjs/common/Images/${sprite}@2x.png`, width: this.iconWidth * 2, height: this.iconHeight * 2}
++        {ratio: 1, path: `../../../../sdkjs/common/Images/${sprite}.png`, width: this.iconWidth, height: this.iconHeight},
++        {ratio: 1.25, path: `../../../../sdkjs/common/Images/${sprite}@1.25x.png`, width: this.iconWidth * 1.25, height: this.iconHeight * 1.25},
++        {ratio: 1.5, path: `../../../../sdkjs/common/Images/${sprite}@1.5x.png`, width: this.iconWidth * 1.5, height: this.iconHeight * 1.5},
++        {ratio: 1.75, path: `../../../../sdkjs/common/Images/${sprite}@1.75x.png`, width: this.iconWidth * 1.75, height: this.iconHeight * 1.75},
++        {ratio: 2, path: `../../../../sdkjs/common/Images/${sprite}@2x.png`, width: this.iconWidth * 2, height: this.iconHeight * 2}
+         ];
+ 
+         const applicationPixelRatio = Common.Utils.applicationPixelRatio();
+@@ -337,4 +337,4 @@ export class storeTextSettings {
+         }
+         
+     }
+-}
++}
+diff --git a/apps/presentationeditor/mobile/src/view/settings/SettingsPage.jsx b/apps/presentationeditor/mobile/src/view/settings/SettingsPage.jsx
+index cf15e292..0bc7ab11 100644
+--- a/apps/presentationeditor/mobile/src/view/settings/SettingsPage.jsx
++++ b/apps/presentationeditor/mobile/src/view/settings/SettingsPage.jsx
+@@ -111,9 +111,9 @@ const SettingsPage = inject('storeAppOptions', 'storeToolbarSettings', 'storePre
+             _canPrint = _canDownload = _canDownloadOrigin = false;
+     } else {
+         _isEdit = appOptions.isEdit;
+-        _canDownload = appOptions.canDownload;
+-        _canDownloadOrigin = appOptions.canDownloadOrigin;
+-        _canPrint = appOptions.canPrint;
++        _canDownload = false; // 2026-12-29 文房：存檔、輸出、列印都在 app 的標題列
++        _canDownloadOrigin = false; // 2026-12-29 文房：存檔、輸出、列印都在 app 的標題列
++        _canPrint = false; // 2026-12-29 文房：存檔、輸出、列印都在 app 的標題列
+         _canRequestSaveAs = _canDownload && appOptions.canRequestSaveAs;
+ 
+         if (appOptions.customization && appOptions.canBrandingExt) {
+@@ -143,7 +143,7 @@ const SettingsPage = inject('storeAppOptions', 'storeToolbarSettings', 'storePre
+                             }
+                         </ListItem>
+                     }
+-                    {!appOptions.canLiveView &&
++                    {false && // 2026-12-29 文房：存檔在 app 的標題列
+                         <List>
+                             <ListItem title={_t.textAutoSaveDocument}>
+                                 <SvgIcon slot="media" symbolId={isRtl ? IconAutosaveRtl.id : IconAutosave.id} className={'icon icon-svg'} />
+diff --git a/apps/spreadsheeteditor/mobile/src/controller/Main.jsx b/apps/spreadsheeteditor/mobile/src/controller/Main.jsx
+index 7b1e3cd8..3bc6cbc0 100644
+--- a/apps/spreadsheeteditor/mobile/src/controller/Main.jsx
++++ b/apps/spreadsheeteditor/mobile/src/controller/Main.jsx
+@@ -489,7 +489,8 @@ class MainController extends Component {
+             this.api.asc_Resize();
+         });
+ 
+-        $$(window).on('popover:open popup:open sheet:open actions:open searchbar:enable', () => {
++        $$(window).on('popover:open popup:open sheet:open actions:open searchbar:enable', e => {
++            if (e.target?.id === 'idx-functions-list') return; // 2026-12-29 文房：列出函數時還要能繼續打字
+             this.api.asc_enableKeyEvents(false);
+         });
+ 
+diff --git a/apps/spreadsheeteditor/mobile/src/lib/i18n.js b/apps/spreadsheeteditor/mobile/src/lib/i18n.js
+index 94abceaf..f598fc6c 100644
+--- a/apps/spreadsheeteditor/mobile/src/lib/i18n.js
++++ b/apps/spreadsheeteditor/mobile/src/lib/i18n.js
+@@ -43,6 +43,8 @@ i18n.use(initReactI18next)
+         lng: Common.Locale.currentLang,
+         fallbackLng: Common.Locale.defaultLang,
+         escapeValue: false,
++        lowerCaseLng: true, // 2026-12-29 文房：檔名是 zh-tw.json
++        load: 'currentOnly',
+         backend: {
+             loadPath: './locale/{{lng}}.json'
+         },
+diff --git a/apps/spreadsheeteditor/mobile/src/page/main.jsx b/apps/spreadsheeteditor/mobile/src/page/main.jsx
+index eba07a81..1c1f9f4a 100644
+--- a/apps/spreadsheeteditor/mobile/src/page/main.jsx
++++ b/apps/spreadsheeteditor/mobile/src/page/main.jsx
+@@ -203,7 +203,7 @@ class MainPage extends Component {
+                     customLogoUrl = logo.url;
+                 }
+             } else {
+-                isHideLogo = false;
++                isHideLogo = true; // 2026-12-29 文房：商標不在授權範圍內，出處改用文字寫在 app 裡
+             }
+         }
+ 
+diff --git a/apps/spreadsheeteditor/mobile/src/store/textSettings.js b/apps/spreadsheeteditor/mobile/src/store/textSettings.js
+index c92c0144..24478c53 100644
+--- a/apps/spreadsheeteditor/mobile/src/store/textSettings.js
++++ b/apps/spreadsheeteditor/mobile/src/store/textSettings.js
+@@ -1,38 +1,38 @@
+-/*
+- * Copyright (C) Ascensio System SIA, 2009-2026
+- *
+- * This program is a free software product. You can redistribute it and/or
+- * modify it under the terms of the GNU Affero General Public License (AGPL)
+- * version 3 as published by the Free Software Foundation, together with the
+- * additional terms provided in the LICENSE file.
+- *
+- * This program is distributed WITHOUT ANY WARRANTY; without even the implied
+- * warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. For
+- * details, see the GNU AGPL at: https://www.gnu.org/licenses/agpl-3.0.html
+- *
+- * You can contact Ascensio System SIA by email at info@onlyoffice.com
+- * or by postal mail at 20A-6 Ernesta Birznieka-Upisha Street, Riga,
+- * LV-1050, Latvia, European Union.
+- *
+- * The interactive user interfaces in modified versions of the Program
+- * are required to display Appropriate Legal Notices in accordance with
+- * Section 5 of the GNU AGPL version 3.
+- *
+- * No trademark rights are granted under this License.
+- *
+- * All non-code elements of the Product, including illustrations,
+- * icon sets, and technical writing content, are licensed under the
+- * Creative Commons Attribution-ShareAlike 4.0 International License:
+- * https://creativecommons.org/licenses/by-sa/4.0/legalcode
+- *
+- * This license applies only to such non-code elements and does not
+- * modify or replace the licensing terms applicable to the Program's
+- * source code, which remains licensed under the GNU Affero General
+- * Public License v3.
+- *
+- * SPDX-License-Identifier: AGPL-3.0-only
+- */
+-
++/*
++ * Copyright (C) Ascensio System SIA, 2009-2026
++ *
++ * This program is a free software product. You can redistribute it and/or
++ * modify it under the terms of the GNU Affero General Public License (AGPL)
++ * version 3 as published by the Free Software Foundation, together with the
++ * additional terms provided in the LICENSE file.
++ *
++ * This program is distributed WITHOUT ANY WARRANTY; without even the implied
++ * warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. For
++ * details, see the GNU AGPL at: https://www.gnu.org/licenses/agpl-3.0.html
++ *
++ * You can contact Ascensio System SIA by email at info@onlyoffice.com
++ * or by postal mail at 20A-6 Ernesta Birznieka-Upisha Street, Riga,
++ * LV-1050, Latvia, European Union.
++ *
++ * The interactive user interfaces in modified versions of the Program
++ * are required to display Appropriate Legal Notices in accordance with
++ * Section 5 of the GNU AGPL version 3.
++ *
++ * No trademark rights are granted under this License.
++ *
++ * All non-code elements of the Product, including illustrations,
++ * icon sets, and technical writing content, are licensed under the
++ * Creative Commons Attribution-ShareAlike 4.0 International License:
++ * https://creativecommons.org/licenses/by-sa/4.0/legalcode
++ *
++ * This license applies only to such non-code elements and does not
++ * modify or replace the licensing terms applicable to the Program's
++ * source code, which remains licensed under the GNU Affero General
++ * Public License v3.
++ *
++ * SPDX-License-Identifier: AGPL-3.0-only
++ */
++
+ import {action, observable, makeObservable, computed} from 'mobx';
+ import CThumbnailLoader from '../../../../common/mobile/utils/CThumbnailLoader';
+ 
+@@ -154,14 +154,14 @@ export class storeTextSettings {
+         this.thumbCanvas = document.createElement('canvas');
+         this.thumbContext = this.thumbCanvas.getContext('2d');
+         const lang = (Common.Locale.currentLang || '').toLowerCase();
+-        const eaSprite = (lang === 'zh' || lang === 'ja' || lang === 'ko');
++        const eaSprite = /^(zh(-tw)?|ja|ko)$/.test(lang); // 2026-12-29 文房：繁體中文也用中文字型名稱
+         const sprite = eaSprite ? 'fonts_thumbnail_ea' : 'fonts_thumbnail';
+         this.thumbs = [
+-        {ratio: 1, path: `../../../../../sdkjs/common/Images/${sprite}.png`, width: this.iconWidth, height: this.iconHeight},
+-        {ratio: 1.25, path: `../../../../../sdkjs/common/Images/${sprite}@1.25x.png`, width: this.iconWidth * 1.25, height: this.iconHeight * 1.25},
+-        {ratio: 1.5, path: `../../../../../sdkjs/common/Images/${sprite}@1.5x.png`, width: this.iconWidth * 1.5, height: this.iconHeight * 1.5},
+-        {ratio: 1.75, path: `../../../../../sdkjs/common/Images/${sprite}@1.75x.png`, width: this.iconWidth * 1.75, height: this.iconHeight * 1.75},
+-        {ratio: 2, path: `../../../../../sdkjs/common/Images/${sprite}@2x.png`, width: this.iconWidth * 2, height: this.iconHeight * 2}
++        {ratio: 1, path: `../../../../sdkjs/common/Images/${sprite}.png`, width: this.iconWidth, height: this.iconHeight},
++        {ratio: 1.25, path: `../../../../sdkjs/common/Images/${sprite}@1.25x.png`, width: this.iconWidth * 1.25, height: this.iconHeight * 1.25},
++        {ratio: 1.5, path: `../../../../sdkjs/common/Images/${sprite}@1.5x.png`, width: this.iconWidth * 1.5, height: this.iconHeight * 1.5},
++        {ratio: 1.75, path: `../../../../sdkjs/common/Images/${sprite}@1.75x.png`, width: this.iconWidth * 1.75, height: this.iconHeight * 1.75},
++        {ratio: 2, path: `../../../../sdkjs/common/Images/${sprite}@2x.png`, width: this.iconWidth * 2, height: this.iconHeight * 2}
+         ];
+ 
+         const applicationPixelRatio = Common.Utils.applicationPixelRatio();
+@@ -241,4 +241,4 @@ export class storeTextSettings {
+     changeCustomTextColors (colors) {
+         this.customTextColors = colors;
+     }
+-}
++}
+diff --git a/apps/spreadsheeteditor/mobile/src/view/settings/SettingsPage.jsx b/apps/spreadsheeteditor/mobile/src/view/settings/SettingsPage.jsx
+index 7903e721..ed451b1f 100644
+--- a/apps/spreadsheeteditor/mobile/src/view/settings/SettingsPage.jsx
++++ b/apps/spreadsheeteditor/mobile/src/view/settings/SettingsPage.jsx
+@@ -115,9 +115,9 @@ const SettingsPage = inject('storeAppOptions', 'storeSpreadsheetInfo', 'storeToo
+             _canPrint = _canDownload = _canDownloadOrigin = false;
+     } else {
+         _isEdit = appOptions.isEdit;
+-        _canDownload = appOptions.canDownload;
+-        _canDownloadOrigin = appOptions.canDownloadOrigin;
+-        _canPrint = appOptions.canPrint;
++        _canDownload = false; // 2026-12-29 文房：存檔、輸出、列印都在 app 的標題列
++        _canDownloadOrigin = false; // 2026-12-29 文房：存檔、輸出、列印都在 app 的標題列
++        _canPrint = false; // 2026-12-29 文房：存檔、輸出、列印都在 app 的標題列
+         _canRequestSaveAs = _canDownload && appOptions.canRequestSaveAs;
+ 
+         if (appOptions.customization && appOptions.canBrandingExt) {
+@@ -147,7 +147,7 @@ const SettingsPage = inject('storeAppOptions', 'storeSpreadsheetInfo', 'storeToo
+                             }
+                         </ListItem>
+                     }
+-                    {!appOptions.canLiveView &&
++                    {false && // 2026-12-29 文房：存檔在 app 的標題列
+                         <List>
+                             <ListItem title={_t.textAutoSaveDocument}>
+                                 <SvgIcon slot="media" symbolId={isRtl ? IconAutosaveRtl.id : IconAutosave.id} className={'icon icon-svg'} />

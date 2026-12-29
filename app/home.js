@@ -1,8 +1,9 @@
 // 首頁：開檔、開新檔案、最近的檔案、沒存到的修改、範本。
 
 import { ENGINE_ID } from './engine-id.js';
-import { mac } from './files.js';
-import { KINDS, extOf, kindOf } from './formats.js';
+import { keeps, mac, touch } from './files.js';
+import { KINDS, baseOf, extOf, kindOf } from './formats.js';
+import * as install from './install.js';
 import { backups, recent } from './store.js';
 import { ask, h, icon, toast, when } from './ui.js';
 
@@ -27,25 +28,42 @@ function entry({ kind, title, note, thumb, src, open, remove, removeLabel }) {
     remove && h('button', { class: 'remove', type: 'button', 'aria-label': `${removeLabel}：${title}`, title: removeLabel, onclick: remove }, icon('close')));
 }
 
+/** 新檔案的名字：已經有「未命名文件」就叫「未命名文件 2」。 */
+export async function freeName(name) {
+  const taken = new Set([...await recent.list() ?? [], ...await backups.list() ?? []].map((item) => item.name));
+  if (!taken.has(name)) return name;
+  for (let i = 2; ; i++) {
+    const next = `${baseOf(name)} ${i}.${extOf(name)}`;
+    if (!taken.has(next)) return next;
+  }
+}
+
 /** 重新排出清單。 */
 export async function refresh(actions) {
-  const [items, lost] = await Promise.all([recent.list(), backups.list()]);
+  let [items, lost] = await Promise.all([recent.list(), backups.list()]);
+  if (keeps && lost?.length) { // 檔案留在文房裡的時候，還沒轉成檔案的修改就是那個檔案最新的樣子，不另外列
+    const newer = new Map(lost.map((item) => [item.id, { ...item, only: true }]));
+    items = [...newer.values(), ...(items ?? []).filter((item) => !newer.has(item.id))].sort((a, b) => b.when - a.when);
+    lost = [];
+  }
   for (const url of pictures) URL.revokeObjectURL(url);
   pictures = [];
 
   $('#recent .files').replaceChildren(...(items ?? []).map((item) => entry({
     kind: kindOf(extOf(item.name)) ?? 'word', title: item.name, note: when(item.when), thumb: item.thumb,
     open: () => actions.openRecent(item),
-    removeLabel: '從清單移除',
+    removeLabel: keeps ? '刪掉' : '從清單移除',
     remove: async () => {
       if (!item.source) { // 這是唯一的一份
         const sure = await ask({
-          title: '要刪掉這個檔案嗎？', body: `「${item.name}」的複本存在這個瀏覽器裡。刪掉之後，只剩你下載過的檔案。`,
+          title: '要刪掉這個檔案嗎？', body: !keeps ? `「${item.name}」的複本存在這個瀏覽器裡。刪掉之後，只剩你下載過的檔案。`
+            : item.only ? `「${item.name}」存在文房裡。刪掉之後找不回來，除非你已經分享或存到別的地方。` : `會刪掉文房裡的「${item.name}」，原來的檔案不受影響。`,
           buttons: [{ label: '取消', value: false }, { label: '刪掉', value: true, danger: true }],
         });
         if (!sure) return;
       }
       await recent.remove(item.id);
+      if (keeps) await backups.remove(item.id);
       refresh(actions);
     },
   })));
@@ -80,6 +98,12 @@ async function offerMac() {
 /** 裝好按鈕。只呼叫一次。 */
 export function setUp(actions) {
   offerMac();
+  install.setUp();
+  if (keeps) {
+    $('#recent h2').textContent = '我的檔案';
+    $('#recent .empty').textContent = '打開或新增的檔案會留在這裡，下次可以接著做。';
+  }
+  if (touch) $('.drag').remove();
   $('#open').onclick = actions.openFile;
   for (const button of document.querySelectorAll('[data-new]')) {
     const kind = button.dataset.new;

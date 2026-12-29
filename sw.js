@@ -3,7 +3,7 @@
 // 1. 扮演文件伺服器的「網路」：編輯器對伺服器發出的請求（轉檔、上傳圖片、讀取文件），
 //    轉給開著那份文件的頁面回答（app/server.js）。沒有任何東西離開這台電腦。
 // 2. 把壓縮過的引擎檔（字型、wasm）解開後交給編輯器。
-// 3. 離線：app 自己的檔案以網路為主、沒網路時用上次存的；引擎的檔案版本寫在網址裡，
+// 3. 離線：app 自己的檔案以網路為主，沒有網路或網路太慢時用上次存的；引擎的檔案版本寫在網址裡，
 //    不會變，所以存過就直接用。
 //
 // 第 1 點的作法參考 JmiCast/officelocal（AGPL-3.0）。
@@ -19,7 +19,7 @@ const REPLY_TIMEOUT = 10 * 60 * 1000;
 const SHELL_FILES = [
   './', 'manifest.webmanifest', 'sw-engine.js',
   'app/main.js', 'app/app.css', 'app/home.js', 'app/editor.js', 'app/server.js', 'app/convert.js', 'app/convert.worker.js',
-  'app/formats.js', 'app/files.js', 'app/store.js', 'app/ui.js', 'app/settings.js', 'app/engine-id.js',
+  'app/formats.js', 'app/files.js', 'app/store.js', 'app/ui.js', 'app/settings.js', 'app/engine-id.js', 'app/screen.js', 'app/install.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/file-word.svg', 'icons/file-cell.svg', 'icons/file-slide.svg', 'icons/file-pdf.svg',
   ...['blank.docx', 'blank.xlsx', 'blank.pptx', 'minutes.docx', 'memo.docx', 'resume.docx', 'quote.xlsx', 'budget.xlsx', 'pitch.pptx'].map((file) => `templates/${file}`),
   ...['minutes', 'memo', 'resume', 'quote', 'budget', 'pitch'].map((name) => `templates/${name}.webp`),
@@ -69,22 +69,29 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (LOCAL || request.method !== 'GET') return;
-  event.respondWith(shellFile(request));
+  event.respondWith(shellFile(event));
 });
 
 // ------------------------------------------------------------------ 離線
 
-async function shellFile(request) {
+const PATIENCE = 3000; // 等這麼久還沒有回應，就當作沒有網路
+let failed = 0; // 上次連不上的時間。接下來半分鐘直接用存好的，不用每個檔案都等一次
+
+async function shellFile(event) {
+  const { request } = event;
   const cache = await caches.open(SHELL);
-  try {
-    const response = await fetch(request, { cache: 'no-cache' });
-    if (response.ok && response.type === 'basic') cache.put(request, response.clone());
+  const saved = await cache.match(request, { ignoreSearch: true }) ?? (request.mode === 'navigate' ? await cache.match(SCOPE) : undefined);
+  if (saved && Date.now() - failed < 30000) return saved;
+  const fresh = fetch(request, { cache: 'no-cache' }).then((response) => {
+    if (response.ok && response.type === 'basic') event.waitUntil(cache.put(request, response.clone()).catch(() => {}));
     return response;
-  } catch (error) {
-    const saved = await cache.match(request, { ignoreSearch: true }) ?? (request.mode === 'navigate' && await cache.match(SCOPE));
-    if (saved) return saved;
-    throw error;
-  }
+  });
+  if (!saved) return fresh;
+  event.waitUntil(fresh.catch(() => {})); // 太慢的話這次用舊的，但還是等它抓完，下次就是新的
+  const response = await Promise.race([fresh, new Promise((resolve) => setTimeout(resolve, PATIENCE))]).catch(() => undefined);
+  if (response?.ok) return response;
+  if (!response) failed = Date.now();
+  return saved;
 }
 
 async function engineFile(event, url, id, file) {

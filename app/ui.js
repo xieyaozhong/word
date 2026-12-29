@@ -55,6 +55,9 @@ export function ask({ title, body, buttons, wide }) {
         },
       }, label))));
     dialog.addEventListener('click', (event) => event.target === dialog && dialog.close());
+    dialog.addEventListener('keydown', (event) => { // 打完字按 Enter 就是「完成」；選字的 Enter 不算
+      if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229 && event.target.matches('input[type=text]')) dialog.querySelector('.main')?.click();
+    });
     dialog.addEventListener('close', () => {
       dialog.remove();
       resolve(typeof answer === 'function' ? answer() : answer);
@@ -64,10 +67,10 @@ export function ask({ title, body, buttons, wide }) {
   });
 }
 
-/** 從按鈕下方拉出的選單。items：{ label, hint, run, checked } 或 '-' */
+/** 從按鈕下方拉出的選單。items：{ label, hint, run, checked }、'-'（分隔線）或 { title }（說明） */
 export function menu(button, items) {
   document.querySelector('.menu')?.remove();
-  const list = h('div', { class: 'menu', role: 'menu' }, items.map((item) => (item === '-' ? h('hr') : h('button', {
+  const list = h('div', { class: 'menu', role: 'menu' }, items.map((item) => (item === '-' ? h('hr') : item.title ? h('p', {}, item.title) : h('button', {
     type: 'button', role: item.checked === undefined ? 'menuitem' : 'menuitemradio', 'aria-checked': item.checked === undefined ? undefined : String(item.checked),
     onclick: () => {
       close();

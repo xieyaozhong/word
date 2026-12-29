@@ -4,10 +4,12 @@
   patch.py <引擎目錄> <tools/engine 目錄>
 
 1. socket.io 用戶端換成本機版本（socket-shim.js），編輯器不連任何伺服器。
-2. 每個編輯器頁面接上 editor.css，換掉視窗標題和小圖示；不註冊它自己的 service worker（由 sw.js 統一處理）。
+2. 每個編輯器頁面接上 editor.css 和 editor.js，換掉視窗標題和小圖示；不註冊它自己的 service worker（由 sw.js 統一處理）。
 3. 拼字檢查略過中日韓文字：它們會被拿去查英文字典，整篇都是紅線。
 4. 程式檔照順序執行；Mac app 的列印改用系統的列印視窗。
-5. 合併列印：段落樣式裡的項目符號也要一起複製，不然文件裡用了「清單項目符號」樣式就會出錯。
+5. 字型清單顯示中文名稱。
+6. 觸控的簡報編輯器：選了字就跳出選單。
+7. 合併列印：段落樣式裡的項目符號也要一起複製，不然文件裡用了「清單項目符號」樣式就會出錯。
 """
 import glob, os, re, shutil, sys
 
@@ -16,6 +18,7 @@ NOTE = '<!-- 2026-12-29：這是修改過的版本，以 Ascensio System SIA 的
 
 shutil.copy(f'{HERE}/socket-shim.js', f'{ENGINE}/web-apps/vendor/socketio/socket.io.min.js')
 shutil.copy(f'{HERE}/editor.css', f'{ENGINE}/wenfang.css')
+shutil.copy(f'{HERE}/editor.js', f'{ENGINE}/wenfang.js')
 
 def replace(path, old, new, count=1):
     """改一處；找不到就停下來，免得引擎更新後默默失效。"""
@@ -37,9 +40,21 @@ new, _, clear, numbering, _, add_abstract, abstract, add_nums, nums = found[0]
 assert text.count(clear) == 1, clear
 open(path, 'w', encoding='utf-8').write(text.replace(clear, f'{clear}{new}.{numbering}.{add_abstract}(this.{numbering}.{abstract});{new}.{numbering}.{add_nums}(this.{numbering}.{nums});'))
 
+# 觸控的簡報編輯器：用手指選了字，要跳出剪下、複製的選單。原本用選取範圍的寬度判斷，
+# 但簡報的寬度常常是 0；改成看是不是真的選了字。
+path = f'{ENGINE}/sdkjs/slide/sdk-all.js'
+text = open(path, encoding='utf-8').read()
+text, found = re.subn(r'(!(\w+)\.(\w+)\(\)&&0<(\w+)&&\(\w+=AscCommon\.\w+\.\w+\);\(\4=this\.\w+\.\w+\(\)\)&&\4\.(\w+)&&\4\.(\w+)&&)'
+                      r'1E-4<Math\.abs\(\4\.\5\.(\w+)-\4\.\6\.\7\)&&1E-4<Math\.abs\(\4\.\5\.(\w+)\)&&1E-4<Math\.abs\(\4\.\6\.\8\)&&', r'\1\2.\3()&&', text)
+assert found == 1, found
+open(path, 'w', encoding='utf-8').write(text)
+
 # 編輯器由一百多個小程式檔組成，有些沒寫明需要別的檔先執行，先到先跑偶爾會出錯。
 # 改成同時下載、照要求的順序執行。
 replace(f'{ENGINE}/web-apps/vendor/requirejs/require.js', 'node.async = true;', 'node.async = false;')
+
+# 字型清單用中文名稱（標楷體，不是 DFKai-SB）
+replace(f'{ENGINE}/web-apps/apps/common/main/lib/component/ComboBoxFonts.js', '/^(zh|ja|ko)$/i', '/^(zh(-tw)?|ja|ko)$/i')
 
 replace(f'{ENGINE}/web-apps/apps/presentationeditor/main/index.reporter.html', "presenter = '演示者视图'", "presenter = '簡報者檢視'")
 
@@ -56,6 +71,8 @@ for page in sorted(pages):
     if page.endswith('/main/index.html'):
         html, workers = re.subn(r'(\+function registerServiceWorker\(\)\{if\()', r'\1false&&', html)
         assert workers == 1, page
+    html, heads = re.subn(r'<head>', f'<head>\n<script src="{up}/wenfang.js"></script>', html, count=1)
+    assert heads == 1, page
     # app.css 是非同步載入的；我們的要排在它後面才蓋得過去
     link = f'{NOTE}\n<link rel="stylesheet" href="{up}/wenfang.css">\n'
     last = [m.end() for m in re.finditer(r'<link rel="stylesheet"[^>]*>', html)]

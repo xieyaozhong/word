@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # 組出 engine/<版本>/：官方的 ONLYOFFICE 編輯器（靜態檔）＋中文字型＋檔案轉換器。
 #
-#   tools/engine/build.sh <x2t 目錄>
+#   tools/engine/build.sh <x2t 目錄> [觸控編輯器目錄]
+#
+# 沒有給觸控編輯器目錄時，會用 tools/mobile/build.sh 做一份（另外需要 git 和 Node 20 以上）。
 #
 # 需要：Linux x86_64、curl、dpkg-deb、gzip、python3（fonttools、opencc-python-reimplemented），
 # 以及 Noto CJK 與全字庫字型（Ubuntu：fonts-noto-cjk、fonts-cns11643-kai）。
@@ -38,6 +40,12 @@ if [ ! -f "$FONTS/AllFonts.js" ]; then
   python3 tools/engine/fonts.py "$DS" "$FONTS" "${FONT_SOURCE:-/usr/share/fonts}"
 fi
 
+MOBILE=${2:-$CACHE/mobile-$ID}
+if [ ! -d "$MOBILE" ]; then
+  log "觸控編輯器"
+  tools/mobile/build.sh "$MOBILE"
+fi
+
 log "複製編輯器，去掉用不到的部分"
 rm -rf engine && mkdir -p "$OUT"
 LANGS='en|zh|zh-tw|ja'
@@ -48,6 +56,12 @@ rsync -a --prune-empty-dirs \
   --exclude='/sdkjs/common/Native/' --exclude='/sdkjs/slide/themes/src/' --exclude='/sdkjs/common/Images/fonts_thumbnail*' --exclude='/sdkjs/common/serviceworker/' \
   --exclude='*.map' --exclude='api.js.tpl' --exclude='cache-scripts.html' --exclude='preload.html' \
   "$DS/web-apps" "$DS/sdkjs" "$OUT/"
+for editor in documenteditor spreadsheeteditor presentationeditor; do
+  app="$OUT/web-apps/apps/$editor/mobile"
+  rm -rf "$app/dist" "$app/css" "$app"/index*.html
+  cp -r "$MOBILE/$editor/mobile/." "$app/"
+  rm -f "$app"/css/framework7-rtl.css
+done
 find "$OUT/web-apps/apps" -path '*/locale/*.json' -o -path '*/formula-lang/*.json' | grep -Ev "/($LANGS)(_desc)?\.json$" | xargs rm -f
 
 # 官方套件安裝後會自己產生的兩樣東西：api.js 和投影片佈景主題的縮圖
