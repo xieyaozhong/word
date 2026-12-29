@@ -2,7 +2,7 @@
 
 在 Mac 上開啟、編輯 Word、Excel、PowerPoint 和 PDF 檔案。不用安裝 Office，檔案只在你的電腦裡處理，不會上傳。
 
-- **[下載 Mac app](https://github.com/xieyaozhong/word/releases/latest)**（macOS 13 以上，Apple 晶片和 Intel 都能用）
+- **[下載 Mac app](https://github.com/xieyaozhong/word/releases)**（macOS 13 以上，Apple 晶片和 Intel 都能用）
 - **[直接用網頁版](https://xieyaozhong.github.io/word/)**（電腦、手機都能開）
 
 ![在文房裡編輯 Word 檔案](docs/word.webp)
@@ -59,7 +59,9 @@ python3 tests/serve.py     # 開 http://127.0.0.1:8811/word/
 | `mac/` | Mac app（Electron），畫面和網頁版是同一份程式 |
 | `templates/` | 空白檔案和範本，由 `tools/templates/make.py` 產生 |
 
-發佈新的 Mac 版：改 `mac/package.json` 的版本號和 `mac/release.md`，再推一個標籤（例如 `v1.0.1`），GitHub Actions 會做好 `.dmg` 放到 Releases。
+`main` 每次更新，GitHub Actions 都會做好 `.dmg`，在 Apple 晶片和 Intel 的 Mac 上試用過，放在那次執行的 Artifacts。
+
+發佈新的 Mac 版：改 `mac/package.json` 的版本號和 `mac/release.md`，等「Mac app」在 `main` 上做完，再到 Releases 用同樣的版本號（例如 `v1.0.1`）發佈，`.dmg` 會自動附上去。
 
 ## 授權
 

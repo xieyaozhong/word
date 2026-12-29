@@ -1,6 +1,7 @@
 // 首頁：開檔、開新檔案、最近的檔案、沒存到的修改、範本。
 
 import { ENGINE_ID } from './engine-id.js';
+import { mac } from './files.js';
 import { KINDS, extOf, kindOf } from './formats.js';
 import { backups, recent } from './store.js';
 import { ask, h, icon, toast, when } from './ui.js';
@@ -66,8 +67,19 @@ export async function refresh(actions) {
   })));
 }
 
+// 有發佈 Mac 版，而且現在用的是 Mac，才顯示下載連結
+async function offerMac() {
+  if (mac || !/Macintosh/.test(navigator.userAgent) || navigator.maxTouchPoints > 1) return;
+  try {
+    const { assets } = await (await fetch('https://api.github.com/repos/xieyaozhong/word/releases/latest')).json();
+    const file = assets?.find((asset) => asset.name.endsWith('.dmg'));
+    if (file) Object.assign($('#mac-link'), { href: file.browser_download_url, hidden: false });
+  } catch { /* 沒有網路 */ }
+}
+
 /** 裝好按鈕。只呼叫一次。 */
 export function setUp(actions) {
+  offerMac();
   $('#open').onclick = actions.openFile;
   for (const button of document.querySelectorAll('[data-new]')) {
     const kind = button.dataset.new;

@@ -295,7 +295,7 @@ function menu() {
       role: 'help', label: '輔助說明',
       submenu: [
         { label: '使用說明', click: () => shell.openExternal(`${SITE}#readme`) },
-        { label: '檢查新版本', click: () => shell.openExternal(`${SITE}/releases/latest`) },
+        { label: '檢查新版本', click: () => shell.openExternal(`${SITE}/releases`) },
         { label: '回報問題', click: () => shell.openExternal(`${SITE}/issues`) },
       ],
     },

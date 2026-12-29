@@ -1,77 +1,123 @@
 # 做出 Mac app，並在真的 macOS 上試用一遍。
 #
-# 推到 mac-test 分支：試用 Mac app；推到 safari-test 分支：用 Safari 試用網頁版。
-# 發佈新版：把 mac/package.json 的版本號改好，推一個同名的標籤（例如 v1.0.1），
-# 做好的 .dmg 就會出現在 Releases。
+# main 有更新：做好 .dmg，在 Apple 晶片和 Intel 的 Mac 上試用，放在這次執行的 Artifacts（保留 90 天）。
+# 在 Releases 發佈新版本：把 main 上最近做好的同版本 .dmg 附上去。
+# 推到 mac-test 分支：只試用，不影響 main；推到 safari-test 分支：用 Safari 試用網頁版。
 name: Mac app
 on:
   workflow_dispatch:
   push:
-    branches: [mac-test, safari-test]
-    tags: ['v*']
+    branches: [main, mac-test, safari-test]
+    paths: ['app/**', 'engine/**', 'icons/**', 'mac/**', 'templates/**', 'tests/**', '*.html', '*.js', '*.webmanifest', 'LICENSE', 'NOTICE.md', '.github/workflows/mac.yml']
+  release:
+    types: [published]
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: mac-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
-    name: 打包與試用
-    if: github.ref != 'refs/heads/safari-test'
-    strategy:
-      fail-fast: false
-      matrix: # 試用時 Apple 晶片和 Intel 都跑；發佈時做一份（同一個 app 兩種 Mac 都能用）
-        os: ${{ fromJSON(github.ref == 'refs/heads/mac-test' && '["macos-15", "macos-15-intel"]' || '["macos-15"]') }}
-    runs-on: ${{ matrix.os }}
+    name: 打包
+    if: github.event_name != 'release' && github.ref != 'refs/heads/safari-test'
+    runs-on: macos-15-intel # 兩種 Mac 通用的 app 在哪一種上做都一樣，這種機器比較不用排隊
     timeout-minutes: 60
     defaults:
       run: { working-directory: mac }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with: { node-version: 22 }
       - name: 安裝工具
         run: npm ci --no-audit --no-fund && node node_modules/electron/install.js
-      - name: 試用（未打包）
+      - name: 試用（還沒打包）
         run: |
           mkdir -p ../out
+          set -o pipefail
           npx electron test/run.js ../templates ../out 2>&1 | tee ../out/run.log
       - name: 打包
-        if: ${{ !cancelled() }}
         run: |
           tiffutil -cathidpicheck icons/dmg.png icons/dmg@2x.png -out icons/dmg.tiff
           npm run build
           ls -la dist
-      - name: 試用（打包好的 app）
-        if: ${{ !cancelled() }}
+      - name: 放到 Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          path: mac/dist/Wenfang-*.dmg
+          archive: false
+          if-no-files-found: error
+
+  try:
+    name: 試用
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix: { os: [macos-15, macos-15-intel] } # Apple 晶片、Intel
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with: { path: dist, pattern: 'Wenfang-*.dmg', merge-multiple: true }
+      - name: 安裝、開檔、存檔、列印
         run: |
-          hdiutil attach dist/Wenfang-*.dmg -nobrowse -mountpoint /tmp/dmg
-          open /tmp/dmg; sleep 4; screencapture -x ../out/app-0-安裝視窗.png
-          test/app.sh /tmp/dmg/文房.app ../templates ../out 2>&1 | tee ../out/app.log
+          mkdir -p out
+          dmg=$(find dist -name '*.dmg' | head -1)
+          (shasum -a 256 "$dmg" && ls -la "$dmg") | tee out/dist.txt
+          hdiutil attach "$dmg" -nobrowse -mountpoint /tmp/dmg
+          open /tmp/dmg; sleep 4; screencapture -x out/app-0-安裝視窗.png
+          mac/test/app.sh /tmp/dmg/文房.app templates out 2>&1 | tee out/app.log
           hdiutil detach /tmp/dmg -force || true
+          ! grep -E '^不對|還沒結束|^失敗' out/app.log
       - name: 把試用的畫面放到 ci/<機器> 分支
         if: ${{ !cancelled() && github.ref == 'refs/heads/mac-test' }}
         working-directory: out
         run: |
-          (cd ../mac/dist && shasum -a 256 *.dmg && ls -la *.dmg) > dist.txt || true
           git init -q -b ci/${{ matrix.os }} && git add -A
           git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -q -m "Mac app 試用結果 ${{ github.sha }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci/${{ matrix.os }}
-      - name: 發佈到 Releases
-        if: startsWith(github.ref, 'refs/tags/v')
-        env: { GH_TOKEN: '${{ github.token }}' }
+
+  attach:
+    name: 附到 Releases
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: 找出做好的 .dmg
+        id: find
         run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "文房 ${GITHUB_REF_NAME#v}" --notes-file release.md
-          gh release upload "$GITHUB_REF_NAME" dist/Wenfang-*.dmg --clobber
+          name="Wenfang-${TAG#v}.dmg"
+          run=$(gh api "repos/$GH_REPO/actions/artifacts?name=$name&per_page=50" --jq '[.artifacts[] | select(.workflow_run.head_branch == "main" and (.expired | not))][0].workflow_run.id // empty')
+          if [ -z "$run" ]; then
+            echo "::error::找不到 $name。標籤要和 mac/package.json 的版本號一樣（例如 v1.0.1），而且「Mac app」要先在 main 上做完。"
+            exit 1
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ steps.find.outputs.name }}
+          run-id: ${{ steps.find.outputs.run }}
+          github-token: ${{ github.token }}
+          path: dist
+      - name: 附上檔案和說明
+        run: |
+          gh release upload "$TAG" "$(find dist -name '*.dmg' | head -1)" --clobber
+          [ -n "$(gh release view "$TAG" --json body --jq .body)" ] || gh release edit "$TAG" --title "文房 ${TAG#v}" --notes-file mac/release.md
 
   safari:
     name: 用 Safari 試用網頁版
     if: github.ref == 'refs/heads/safari-test'
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with: { python-version: '3.13' }
       - name: 試用
         run: |
