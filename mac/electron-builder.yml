@@ -1,0 +1,102 @@
+# 做成 .app 和 .dmg。在 macOS 上執行：npm ci && npm run build
+appId: io.github.xieyaozhong.wenfang
+productName: 文房
+copyright: 文房 © 2026 xieyaozhong；編輯器 © Ascensio System SIA（ONLYOFFICE，修改版）。AGPL-3.0
+directories:
+  output: dist
+  buildResources: icons
+files:
+  - main.js
+  - preload.js
+  - files.js
+  - package.json
+  - '!node_modules'
+extraResources:
+  - from: ..
+    to: web
+    filter: [index.html, manifest.webmanifest, sw.js, sw-engine.js, LICENSE, NOTICE.md, 'app/**', 'engine/**', 'icons/**', 'templates/**']
+  - from: icons
+    to: .
+    filter: [word.icns, cell.icns, slide.icns, pdf.icns]
+electronLanguages: [zh_TW, en, ja]
+mac:
+  category: public.app-category.productivity
+  icon: icons/icon.icns
+  identity: '-'            # 沒有 Apple 開發者帳號，用 ad-hoc 簽章
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  target: [{ target: dmg, arch: universal }]
+  extendInfo:
+    CFBundleDevelopmentRegion: zh-Hant
+    CFBundleAllowMixedLocalizations: true
+    CFBundleDocumentTypes:
+      - CFBundleTypeName: Word 文件
+        CFBundleTypeRole: Editor
+        LSHandlerRank: Default
+        CFBundleTypeIconFile: word.icns
+        CFBundleTypeExtensions: [docx, docm, dotx, dotm, doc, dot, odt, ott]
+        LSItemContentTypes:
+          - org.openxmlformats.wordprocessingml.document
+          - org.openxmlformats.wordprocessingml.document.macroenabled
+          - org.openxmlformats.wordprocessingml.template
+          - org.openxmlformats.wordprocessingml.template.macroenabled
+          - com.microsoft.word.doc
+          - com.microsoft.word.dot
+          - org.oasis-open.opendocument.text
+          - org.oasis-open.opendocument.text-template
+      - CFBundleTypeName: Excel 活頁簿
+        CFBundleTypeRole: Editor
+        LSHandlerRank: Default
+        CFBundleTypeIconFile: cell.icns
+        CFBundleTypeExtensions: [xlsx, xlsm, xltx, xltm, xlsb, xls, xlt, ods, ots]
+        LSItemContentTypes:
+          - org.openxmlformats.spreadsheetml.sheet
+          - org.openxmlformats.spreadsheetml.sheet.macroenabled
+          - org.openxmlformats.spreadsheetml.template
+          - org.openxmlformats.spreadsheetml.template.macroenabled
+          - com.microsoft.excel.sheet.binary.macroenabled
+          - com.microsoft.excel.xls
+          - com.microsoft.excel.xlt
+          - org.oasis-open.opendocument.spreadsheet
+          - org.oasis-open.opendocument.spreadsheet-template
+      - CFBundleTypeName: PowerPoint 簡報
+        CFBundleTypeRole: Editor
+        LSHandlerRank: Default
+        CFBundleTypeIconFile: slide.icns
+        CFBundleTypeExtensions: [pptx, pptm, ppsx, ppsm, potx, potm, ppt, pps, pot, odp, otp]
+        LSItemContentTypes:
+          - org.openxmlformats.presentationml.presentation
+          - org.openxmlformats.presentationml.presentation.macroenabled
+          - org.openxmlformats.presentationml.slideshow
+          - org.openxmlformats.presentationml.slideshow.macroenabled
+          - org.openxmlformats.presentationml.template
+          - org.openxmlformats.presentationml.template.macroenabled
+          - com.microsoft.powerpoint.ppt
+          - com.microsoft.powerpoint.pps
+          - com.microsoft.powerpoint.pot
+          - org.oasis-open.opendocument.presentation
+          - org.oasis-open.opendocument.presentation-template
+      - CFBundleTypeName: PDF 文件
+        CFBundleTypeRole: Editor
+        LSHandlerRank: Alternate
+        CFBundleTypeIconFile: pdf.icns
+        CFBundleTypeExtensions: [pdf]
+        LSItemContentTypes: [com.adobe.pdf]
+      - CFBundleTypeName: 文字與其他文件
+        CFBundleTypeRole: Editor
+        LSHandlerRank: Alternate
+        CFBundleTypeExtensions: [rtf, txt, md, csv, tsv, html, htm, epub]
+        LSItemContentTypes: [public.rtf, public.plain-text, net.daringfireball.markdown, public.comma-separated-values-text, public.tab-separated-values-text, public.html, org.idpf.epub-container]
+artifactName: Wenfang-${version}.${ext}
+dmg:
+  title: 文房
+  background: icons/dmg.tiff
+  iconSize: 112
+  iconTextSize: 14
+  window: { width: 640, height: 480 }
+  contents:
+    - { x: 168, y: 178, type: file }
+    - { x: 472, y: 178, type: link, path: /Applications }
+  sign: false
+  writeUpdateInfo: false
+publish: null

@@ -1,0 +1,87 @@
+# 做出 Mac app，並在真的 macOS 上試用一遍。
+#
+# 推到 mac-test 分支：試用 Mac app；推到 safari-test 分支：用 Safari 試用網頁版。
+# 發佈新版：把 mac/package.json 的版本號改好，推一個同名的標籤（例如 v1.0.1），
+# 做好的 .dmg 就會出現在 Releases。
+name: Mac app
+on:
+  workflow_dispatch:
+  push:
+    branches: [mac-test, safari-test]
+    tags: ['v*']
+permissions:
+  contents: write
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    name: 打包與試用
+    if: github.ref != 'refs/heads/safari-test'
+    strategy:
+      fail-fast: false
+      matrix: # 試用時 Apple 晶片和 Intel 都跑；發佈時做一份（同一個 app 兩種 Mac 都能用）
+        os: ${{ fromJSON(github.ref == 'refs/heads/mac-test' && '["macos-15", "macos-15-intel"]' || '["macos-15"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run: { working-directory: mac }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 安裝工具
+        run: npm ci --no-audit --no-fund && node node_modules/electron/install.js
+      - name: 試用（未打包）
+        run: |
+          mkdir -p ../out
+          npx electron test/run.js ../templates ../out 2>&1 | tee ../out/run.log
+      - name: 打包
+        if: ${{ !cancelled() }}
+        run: |
+          tiffutil -cathidpicheck icons/dmg.png icons/dmg@2x.png -out icons/dmg.tiff
+          npm run build
+          ls -la dist
+      - name: 試用（打包好的 app）
+        if: ${{ !cancelled() }}
+        run: |
+          hdiutil attach dist/Wenfang-*.dmg -nobrowse -mountpoint /tmp/dmg
+          open /tmp/dmg; sleep 4; screencapture -x ../out/app-0-安裝視窗.png
+          test/app.sh /tmp/dmg/文房.app ../templates ../out 2>&1 | tee ../out/app.log
+          hdiutil detach /tmp/dmg -force || true
+      - name: 把試用的畫面放到 ci/<機器> 分支
+        if: ${{ !cancelled() && github.ref == 'refs/heads/mac-test' }}
+        working-directory: out
+        run: |
+          (cd ../mac/dist && shasum -a 256 *.dmg && ls -la *.dmg) > dist.txt || true
+          git init -q -b ci/${{ matrix.os }} && git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -q -m "Mac app 試用結果 ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci/${{ matrix.os }}
+      - name: 發佈到 Releases
+        if: startsWith(github.ref, 'refs/tags/v')
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "文房 ${GITHUB_REF_NAME#v}" --notes-file release.md
+          gh release upload "$GITHUB_REF_NAME" dist/Wenfang-*.dmg --clobber
+
+  safari:
+    name: 用 Safari 試用網頁版
+    if: github.ref == 'refs/heads/safari-test'
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: 試用
+        run: |
+          pip install -q selenium
+          sudo safaridriver --enable
+          python3 tests/safari.py out 2>&1 | tee run.log; cp run.log out/safari.log
+      - name: 把畫面放到 ci/safari 分支
+        if: ${{ !cancelled() }}
+        working-directory: out
+        run: |
+          git init -q -b ci/safari && git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -q -m "Safari 試用結果 ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci/safari

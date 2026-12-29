@@ -1,0 +1,20 @@
+{
+  "name": "wenfang",
+  "productName": "文房",
+  "version": "1.0.0",
+  "description": "在 Mac 上開啟、編輯 Word、Excel、PowerPoint 和 PDF 檔案",
+  "author": "xieyaozhong",
+  "license": "AGPL-3.0-only",
+  "homepage": "https://xieyaozhong.github.io/word/",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "electron test/run.js",
+    "build": "electron-builder --mac --universal"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  }
+}
