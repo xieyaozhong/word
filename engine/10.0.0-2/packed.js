@@ -1,5 +1,5 @@
 // 這些檔案只有壓縮版（.gz），由 sw.js 解開。
-self.ENGINE = { id: "10.0.0-1", packed: new Set([
+self.ENGINE = { id: "10.0.0-2", packed: new Set([
   'dictionaries/en_GB/README_en_GB.txt',
   'dictionaries/en_GB/WordNet_license.txt',
   'dictionaries/en_GB/en_GB.aff',

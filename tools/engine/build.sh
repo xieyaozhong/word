@@ -95,4 +95,5 @@ log "壓縮大檔"
 )
 printf '// 由 tools/engine/build.sh 產生。\nexport const ENGINE_ID = "%s";\n' "$ID" > app/engine-id.js
 echo "importScripts('engine/$ID/packed.js');" > sw-engine.js
+sed -i "s#engine/[0-9.]*-[0-9]*/#engine/$ID/#g" NOTICE.md
 du -sh "$OUT"; find "$OUT" -type f | wc -l
