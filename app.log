@@ -1,0 +1,33 @@
+== 簽章
+/tmp/dmg/文房.app: valid on disk
+/tmp/dmg/文房.app: satisfies its Designated Requirement
+Identifier=io.github.xieyaozhong.wenfang
+Format=app bundle with Mach-O universal (x86_64 arm64)
+Signature=adhoc
+TeamIdentifier=not set
+13.0
+x86_64 arm64
+733M	/tmp/dmg/文房.app
+== 第一次打開
+畫面：app-1-首頁
+畫面：app-2-關掉詢問
+== 從 Finder 開 Word 檔
+畫面：app-3-文件
+通過 ⌘S 存回原檔
+畫面：app-4-存檔
+畫面：app-5-復原
+== 列印
+畫面：app-6-列印
+== 選單
+Apple, 文房, 檔案, 編輯, 顯示方式, 視窗, 輔助說明
+menu bar item 檔案 of menu bar 1 of application process 文房
+畫面：app-7-選單
+== 預設程式
+失敗 execution error: Error: TypeError: (ObjC.unwrap($.LSCopyDefaultRoleHandlerForContentType($(type), $.kLSRolesAll)) || '').toLowerCase is not a function. (In '(ObjC.unwrap($.LSCopyDefaultRoleHandlerForContentType($(type), $.kLSRolesAll)) || '').toLowerCase()', '(ObjC.unwrap($.LSCopyDefaultRoleHandlerForContentType($(type), $.kLSRolesAll)) || '').toLowerCase' is undefined) (-2700)
+
+畫面：app-8-點兩下開試算表
+畫面：app-9-點兩下開簡報
+提案簡報.pptx, 報價單.xlsx, 會議紀錄.docx
+畫面：app-10-Finder
+68632 /Applications/文房.app/Contents/MacOS/文房
+還沒結束

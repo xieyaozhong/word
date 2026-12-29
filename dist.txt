@@ -1,0 +1,2 @@
+f30125532d619902ea5ab6f2ca5984052772ff8125b49b5cc299a66f8f52ce39  Wenfang-1.0.0.dmg
+-rw-r--r--@ 1 runner  staff  390816788 Dec 29 11:15 Wenfang-1.0.0.dmg

@@ -1,0 +1,15 @@
+2026-12-29 11:11:47.469 Electron Helper[1290:6863] XPC error for connection com.apple.backupd.sandbox.xpc: Connection invalid
+2026-12-29 11:11:47.469 Electron Helper[1290:6864] XPC error for connection com.apple.backupd.sandbox.xpc: Connection invalid
+2026-12-29 11:11:47.517 Electron Helper[1290:6863] XPC error for connection com.apple.backupd.sandbox.xpc: Connection invalid
+[測試] 開 Word 檔花了 5.9 秒
+[測試] 通過 沒有開新視窗 1
+[測試] 通過 標題 會議紀錄.docx
+[測試] 通過 顯示有修改 有修改還沒存
+[測試] 通過 視窗標示已修改 
+[測試] 通過 存回原檔 
+[測試] 通過 各開一個視窗 2
+[測試] 通過 同一個檔案不重複開 
+[測試] 通過 另存成 ODT 已存檔 11:12
+[測試] 通過 輸出 PDF 
+[測試] 通過 關掉一個視窗 
+[測試] 全部通過
