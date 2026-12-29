@@ -1,0 +1,66 @@
+/* 文房加在編輯器裡的樣式。由 tools/engine/patch.py 接到每個編輯器頁面。 */
+
+/* 商標不屬於 AGPL 授權範圍，所以不顯示 ONLYOFFICE 的標誌；
+   出處用文字寫在 app 的標題列、首頁和「關於」裡。 */
+section.logo, #header-logo, .brendpanel .loading-logo { display: none !important; }
+
+/* 有沒有存檔由上方的綠色橫條說明；只有一位使用者，不需要大頭貼。 */
+#label-action, #status-label-action { visibility: hidden; }
+#slot-btn-user-name, .btn-current-user { display: none !important; }
+
+/* 電子書格式要靠伺服器才做得出來 */
+.btn-doc-format[format="72"], .btn-doc-format[format="73"] { display: none !important; }
+
+/* 手機：把兩側的直排按鈕收起來，空間留給文件。功能在上面的索引標籤裡都找得到。 */
+@media (max-width: 560px) {
+  #left-menu, #right-menu { width: 0 !important; min-width: 0 !important; overflow: hidden !important; border: 0 !important; }
+}
+
+:root .theme-white {
+  --canvas-background: #e4e9e6;
+  --canvas-page-border: #cdd5d0;
+  --background-toolbar-additional: #f1f4f2;
+  --toolbar-header-document: #eef2ef;
+  --toolbar-header-spreadsheet: #eef2ef;
+  --toolbar-header-presentation: #eef2ef;
+  --toolbar-header-pdf: #eef2ef;
+  --toolbar-header-visio: #eef2ef;
+  --background-pane-additional: #f1f4f2;
+  --border-toolbar-active-panel-top: #eef2ef;
+  --highlight-header-tab-underline-document: #2c5f8a;
+  --highlight-header-tab-underline-spreadsheet: #2f7d5b;
+  --highlight-header-tab-underline-presentation: #b5532f;
+  --highlight-header-tab-underline-pdf: #a23b4a;
+  --highlight-toolbar-tab-underline-document: #2c5f8a;
+  --highlight-toolbar-tab-underline-spreadsheet: #2f7d5b;
+  --highlight-toolbar-tab-underline-presentation: #b5532f;
+  --highlight-toolbar-tab-underline-pdf: #a23b4a;
+}
+.loadmask {
+  --sk-canvas-background: #e4e9e6;
+  --sk-background-toolbar: #eef2ef;
+  --sk-background-toolbar-header-word: #eef2ef;
+  --sk-background-toolbar-header-cell: #eef2ef;
+  --sk-background-toolbar-header-slide: #eef2ef;
+  --sk-background-toolbar-header-pdf: #eef2ef;
+}
+
+:root .theme-night {
+  --canvas-background: #18211d;
+  --background-toolbar-additional: #1d2723;
+  --toolbar-header-document: #1d2723;
+  --toolbar-header-spreadsheet: #1d2723;
+  --toolbar-header-presentation: #1d2723;
+  --toolbar-header-pdf: #1d2723;
+  --toolbar-header-visio: #1d2723;
+  --background-pane-additional: #1d2723;
+  --border-toolbar-active-panel-top: #1d2723;
+}
+.theme-night .loadmask {
+  --sk-canvas-background: #18211d;
+  --sk-background-toolbar: #1d2723;
+  --sk-background-toolbar-header-word: #1d2723;
+  --sk-background-toolbar-header-cell: #1d2723;
+  --sk-background-toolbar-header-slide: #1d2723;
+  --sk-background-toolbar-header-pdf: #1d2723;
+}
