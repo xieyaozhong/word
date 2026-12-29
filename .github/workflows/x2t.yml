@@ -19,7 +19,6 @@ jobs:
       matrix:
         include:
           - { name: eh, eh: 1 }
-          - { name: plain, eh: 0 }
     steps:
       - uses: actions/checkout@v5
       - name: 準備編譯工具

@@ -28,6 +28,25 @@ EH=${EH:-0}
 EH_FLAGS=""
 if [ "$EH" = 1 ]; then EH_FLAGS="-fwasm-exceptions"; fi
 
+# With real exceptions, clang 21 crashes on functions that use setjmp and also
+# have destructors to run: the image codecs of CxImage. That code is written to
+# work without exceptions (DISABLE_IMAGE_EXCEPTIONS), so it is compiled without.
+CXX_WRAPPER=$PWD/em++-wrapper
+make_wrapper() {
+  cat > "$CXX_WRAPPER" <<'WRAPPER'
+#!/usr/bin/env bash
+args=("$@")
+if [[ " $* " == *"/cximage/"*.cpp* && " $* " == *" -fwasm-exceptions "* ]]; then
+  args=()
+  for arg in "$@"; do
+    if [ "$arg" = -fwasm-exceptions ]; then args+=(-fno-exceptions -sSUPPORT_LONGJMP=wasm); else args+=("$arg"); fi
+  done
+fi
+exec em++ "${args[@]}"
+WRAPPER
+  chmod +x "$CXX_WRAPPER"
+}
+
 RECIPE=/recipe
 WORK=/work
 CORE=$WORK/core
@@ -168,7 +187,7 @@ embuild() {
     "QMAKE_CXXFLAGS_RELEASE *= -Os" \
     "QMAKE_CC=emcc" \
     "QMAKE_CFLAGS+=$cflags" \
-    "QMAKE_CXX=em++" \
+    "QMAKE_CXX=$CXX_WRAPPER" \
     "QMAKE_CXXFLAGS+=$cflags $cxx_includes" \
     "QMAKE_LINK=em++" \
     "QMAKE_LFLAGS+=$cflags $lflags" \
@@ -276,6 +295,7 @@ link_x2t() {
   ls -l "$OUT"
 }
 
+make_wrapper
 step core fetch_core
 step build_tools fetch_build_tools
 step third-party fetch_third_party
