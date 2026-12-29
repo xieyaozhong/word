@@ -16,10 +16,10 @@
 | 修改 | 在哪裡 |
 | --- | --- |
 | 不連伺服器：連線、轉檔、讀寫檔案都改在瀏覽器裡完成 | `tools/engine/socket-shim.js`、`app/server.js`、`sw.js` |
-| 補齊繁體中文介面，換成台灣用語 | `tools/engine/translate.py`、`tools/engine/zh-tw.json` |
+| 補齊繁體中文介面，換成台灣用語，功能名稱跟著 Office 中文版 | `tools/engine/translate.py`、`tools/engine/zh-tw.json`、`tools/engine/names.json` |
 | 換上繁體中文字型與字型對照表 | `tools/engine/fonts.py` |
 | 配色、隱藏標誌與單人用不到的項目 | `tools/engine/editor.css` |
-| 中文不做英文拼字檢查、修正合併列印的錯誤、Mac 的列印視窗 | `tools/engine/patch.py` |
+| 中文不做英文拼字檢查、修正合併列印的錯誤、程式檔照順序執行、Mac 的列印視窗、簡報者檢視的標題 | `tools/engine/patch.py` |
 | 轉換器 x2t 編譯成 WebAssembly | `tools/x2t/` |
 | 拿掉用不到的語言、說明文件、舊瀏覽器支援 | `tools/engine/build.sh` |
 

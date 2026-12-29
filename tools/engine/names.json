@@ -7,7 +7,7 @@
   { "keys": "capColorScheme$|capBtnColorSchemas$", "names": { "Colors": "色彩" } },
   { "keys": "FillSeriesDialog", "names": { "Linear": "等差級數", "Growth": "等比級數" } },
   { "keys": "TableSettings\\.", "names": { "Header": "標題列", "Total": "合計列" } },
-  { "keys": "ParagraphSettings(Advanced)?\\.", "names": { "Exactly": "固定行高", "At least": "最小行高", "Multiple": "多行" } },
+  { "keys": "ParagraphSettings(Advanced)?\\.", "names": { "Exactly": "固定行高", "At least": "最小行高", "Multiple": "多行", "Before": "與前段距離", "After": "與後段距離" } },
   { "note": "圖表名稱，跟 Excel 一樣", "keys": "chartData\\.text(?!ColumnSpark|LineSpark)", "names": {
     "Area": "區域圖", "Stacked area": "堆疊區域圖", "100% Stacked area": "百分比堆疊區域圖", "Bar": "橫條圖", "Clustered bar": "群組橫條圖", "3-D Clustered bar": "立體群組橫條圖",
     "Stacked bar": "堆疊橫條圖", "3-D Stacked bar": "立體堆疊橫條圖", "100% Stacked bar": "百分比堆疊橫條圖", "3-D 100% Stacked bar": "立體百分比堆疊橫條圖", "Column": "直條圖",
@@ -212,7 +212,10 @@
     "Bar over text": "橫線在文字上方", "Bar under text": "橫線在文字下方", "Black heart suit": "紅心", "Degree Sign": "度數符號", "Registered Sign": "註冊商標符號", "Plus-Minus Sign": "正負號",
     "Section Sign": "章節符號", "Infinity": "無限大", "Greek Small Letter Alpha": "希臘小寫字母 Alpha", "Greek Small Letter Beta": "希臘小寫字母 Beta",
     "Greek Small Letter Delta": "希臘小寫字母 Delta", "Greek Small Letter Pi": "希臘小寫字母 Pi", "Yen Sign": "日圓符號", "¥ Yen": "¥ 日圓", "$ Dollar": "$ 美元", "£ Pound": "£ 英鎊",
-    "€ Euro": "€ 歐元", "₽ Rouble": "₽ 盧布", "Light": "淺色",
+    "€ Euro": "€ 歐元", "₽ Rouble": "₽ 盧布", "Light": "淺色", "Match using regular expressions": "使用規則運算式",
+    "Fill": "填滿", "Line spacing": "行距", "(none)": "（無）", "Text Art settings": "文字藝術師設定", "Number format": "數值格式", "Accounting style": "會計數字格式", "Scroll sheet list left": "向左捲動工作表",
+    "Scroll sheet list right": "向右捲動工作表", "Layout": "版面配置", "Spelling": "拼字檢查", "Status Bar": "狀態列", "Always Show Toolbar": "永遠顯示工具列", "Scripts after text": "文字後的上下標", "Scripts before text": "文字前的上下標",
+   
     "Color fill": "實心填滿", "Gradient fill": "漸層填滿", "Picture or texture": "圖片或材質", "Pattern": "圖樣", "No fill": "無填滿", "Opacity": "不透明度", "Zoom {0}%": "縮放 {0}%",
     "Borders & Fill": "框線及填滿", "Fill color": "填滿色彩", "Fill other rows": "填滿其他列", "Filling list": "填滿清單", "Text padding": "文字邊界", "Themed cell styles": "佈景主題儲存格樣式",
     "Themed Style": "佈景主題樣式", "Add gradient point": "新增漸層停駐點", "Remove gradient point": "移除漸層停駐點", "Gradient points": "漸層停駐點", "Filled rhombus bullets": "實心菱形項目符號",
