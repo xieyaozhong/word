@@ -3,13 +3,14 @@
 
   python3 tests/safari.py <放畫面的目錄>
 """
-import base64, os, subprocess, sys, time
+import atexit, base64, os, subprocess, sys, time
 from selenium import webdriver
 
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
 HERE = os.path.dirname(os.path.abspath(__file__))
-server = subprocess.Popen([sys.executable, f'{HERE}/serve.py', '8811'])
+server = subprocess.Popen([sys.executable, f'{HERE}/serve.py', '8811'], stdout=subprocess.DEVNULL)
+atexit.register(server.terminate)
 time.sleep(1)
 failed = 0
 
@@ -49,7 +50,17 @@ def check(name, ok, more=''):
     print('[Safari]', '通過' if ok else '不對', name, more, flush=True)
 
 
-driver = webdriver.Safari()
+def start():
+    for chance in range(4):  # 剛開機的測試機很慢，Safari 有時來不及啟動
+        try:
+            return webdriver.Safari()
+        except Exception as error:
+            print('Safari 還沒準備好', str(error)[:120], flush=True)
+            time.sleep(10)
+    sys.exit('Safari 打不開')
+
+
+driver = start()
 run = lambda code, *args: driver.execute_async_script(f'const done = arguments[arguments.length - 1]; (async (...args) => {{ {code} }})(...arguments).then((v) => done({{ v }}), (e) => done({{ e: String(e?.stack ?? e) }}))', *args)
 
 
@@ -102,6 +113,5 @@ try:
         print('[頁面錯誤]', problem[:500])
 finally:
     driver.quit()
-    server.terminate()
 print('[Safari]', f'{failed} 項有問題' if failed else '全部通過')
 sys.exit(1 if failed else 0)
