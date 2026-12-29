@@ -28,9 +28,9 @@ EH=${EH:-0}
 EH_FLAGS=""
 if [ "$EH" = 1 ]; then EH_FLAGS="-fwasm-exceptions"; fi
 
-# With real exceptions, clang 21 crashes on functions that use setjmp and also
-# have destructors to run: the image codecs of CxImage. That code is written to
-# work without exceptions (DISABLE_IMAGE_EXCEPTIONS), so it is compiled without.
+# With real exceptions, clang 21 crashes on functions that use both setjmp and
+# try: the PNG codec of CxImage. The files of CxImage are therefore compiled as
+# in the plain build, where Emscripten ignores exceptions.
 CXX_WRAPPER=$PWD/em++-wrapper
 make_wrapper() {
   cat > "$CXX_WRAPPER" <<'WRAPPER'
@@ -42,7 +42,7 @@ done
 args=()
 for arg in "$@"; do
   if [ $plain = 1 ] && [ "$arg" = -fwasm-exceptions ]; then
-    args+=(-fno-exceptions -sSUPPORT_LONGJMP=wasm)
+    args+=(-sSUPPORT_LONGJMP=wasm)
   else
     args+=("$arg")
   fi
