@@ -35,13 +35,18 @@ CXX_WRAPPER=$PWD/em++-wrapper
 make_wrapper() {
   cat > "$CXX_WRAPPER" <<'WRAPPER'
 #!/usr/bin/env bash
-args=("$@")
-if [[ " $* " == *"/cximage/"*.cpp* && " $* " == *" -fwasm-exceptions "* ]]; then
-  args=()
-  for arg in "$@"; do
-    if [ "$arg" = -fwasm-exceptions ]; then args+=(-fno-exceptions -sSUPPORT_LONGJMP=wasm); else args+=("$arg"); fi
-  done
-fi
+plain=0
+for arg in "$@"; do
+  case $arg in */cximage/*.cpp) plain=1 ;; esac   # the source file, not an -I
+done
+args=()
+for arg in "$@"; do
+  if [ $plain = 1 ] && [ "$arg" = -fwasm-exceptions ]; then
+    args+=(-fno-exceptions -sSUPPORT_LONGJMP=wasm)
+  else
+    args+=("$arg")
+  fi
+done
 exec em++ "${args[@]}"
 WRAPPER
   chmod +x "$CXX_WRAPPER"
