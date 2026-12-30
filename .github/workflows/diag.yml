@@ -1,0 +1,20 @@
+name: 看記憶體
+on: { push: { branches: [diag] } }
+permissions: { contents: write }
+env: { GH_TOKEN: "${{ github.token }}" }
+jobs:
+  memory:
+    strategy:
+      fail-fast: false
+      matrix: { include: [ { os: ubuntu-latest, to: ci/diag-webkit-ubuntu-latest }, { os: macos-26, to: ci/diag-safari-macos-15-intel } ] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with: { fetch-depth: 6 }
+      - run: |
+          git worktree add -q --detach ../old ce82f8c0dc653452c53664f70d1db16ae7aae182
+          python3 -m venv v && v/bin/pip install -q playwright && v/bin/playwright install --with-deps webkit > /dev/null
+          mkdir -p shots; v/bin/python tests/mem_wk.py shots old=../old new=. 2>&1 | tee shots/log.txt
+      - if: always()
+        run: tests/ios/push.sh shots ${{ matrix.to }}
