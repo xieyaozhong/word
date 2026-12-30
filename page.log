@@ -1,0 +1,12 @@
+15:16:12.217 safari vv-resize inner=402x714 client=714 vv=402x714@0 scale=1.00 scrollY=0 desk=0,0 frame=undefined active=BODY/undefined#undefined typing=
+15:16:16.323 safari load inner=402x714 client=714 vv=402x714@0 scale=1.00 scrollY=0 desk=0,0 frame=undefined active=BODY/undefined#undefined typing=keeps
+15:16:16.324 safari UA Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1
+15:16:16.344 safari safe-area 0px canShare=true
+15:16:19.023 SW 啟動
+15:16:21.885 safari 首頁 warn：【步驟】載入備用的 word
+15:16:23.339 safari 首頁 warn：【步驟】備用的好了
+15:16:27.136 SW 看有沒有新版
+15:27:46.084 safari 首頁 touchstart DIV#home 
+15:27:46.131 safari 首頁 touchend DIV#home 
+15:28:36.267 safari 首頁 錯誤：Script error. :0
+15:30:04.382 safari 首頁 warn：【心跳】隔了 4699

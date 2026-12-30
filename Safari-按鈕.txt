@@ -1,0 +1,132 @@
+Attributes: Application, 0x10af28930, pid: 5200, label: 'Safari'
+Element subtree:
+ →Application, 0x10af28930, pid: 5200, label: 'Safari'
+    Window (Main), 0x10af305e0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10af31020, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10af31aa0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x10af31720, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x10af31e10, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x10af313b0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x10af30940, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x10af30cb0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x10af29320, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x10af2d8f0, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'SafariWindow?View=Narrow&BarsKeptMinimized=false&UUID=85AEA093-6259-4027-B83E-8C8BA6464D74&UsingLoweredBar=true&IsSecure=false&IsTabBarAvailable=false'
+                        Other, 0x10af2fed0, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x10af30250, {{0.0, 0.0}, {402.0, 874.0}}
+                            Other, 0x10af2f7e0, {{0.0, 0.0}, {402.0, 49.0}}
+                              Other, 0x10af2fb30, {{0.0, 0.0}, {402.0, 49.0}}
+                              Other, 0x10af2f0d0, {{0.0, 0.0}, {402.0, 49.0}}
+                            Other, 0x10af2f450, {{0.0, 0.0}, {402.0, 62.0}}
+                            ScrollView, 0x10af2e9e0, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x10af2ed60, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'TabDocument?IsLoadedUsingDesktopUserAgent=false&InReaderMode=false&UUID=C920BAC6-F5C2-4215-A38B-D3BBEB02F6BF&IsPrivate=false&IsPageLoaded=true&WebViewProcessID=5232'
+                                WebView, 0x10af2e300, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'WebView'
+                                  WebView, 0x10af2e660, {{0.0, 0.0}, {402.0, 874.0}}
+                                    Other, 0x10af2dc60, {{0.0, 0.0}, {402.0, 874.0}}
+                                    WebView, 0x10af2dfa0, {{0.0, 0.0}, {402.0, 874.0}}
+                                      Other, 0x10af2d230, {{0.0, 0.0}, {402.0, 874.0}}
+                                        Other, 0x10af2d590, {{0.0, 0.0}, {402.0, 874.0}}
+                                          Other, 0x10af2cec0, {{0.0, 62.0}, {402.0, 874.0}}
+                                            Other, 0x10af2c7a0, {{0.0, 62.0}, {402.0, 1054.0}}, label: '文房', Focused
+                                              Other, 0x10af2cb20, {{14.0, 62.0}, {374.0, 60.0}}, label: '橫幅', Focused
+                                                Other, 0x10af2c0f0, {{14.0, 77.0}, {63.0, 30.0}}, label: '文房', value: 1, Focused
+                                                  Image, 0x10af2c450, {{14.0, 77.0}, {63.0, 30.0}}, label: '文房', value: 1, Focused
+                                                Other, 0x10af2a410, {{334.0, 73.0}, {54.0, 38.0}}, label: '導覽', Focused
+                                                  Button, 0x10af2ba10, {{334.0, 73.0}, {54.0, 38.0}}, label: '設定', Focused
+                                              Other, 0x10af2bd60, {{0.0, 122.0}, {402.0, 819.0}}, label: '主要', Focused
+                                                Other, 0x10af2b1e0, {{14.0, 122.0}, {374.0, 88.0}}, label: '互補', Focused
+                                                  StaticText, 0x10af2ae60, {{32.0, 135.0}, {113.0, 19.0}}, label: '裝到這台 iPhone', value: 裝到這台 iPhone, Focused
+                                                  StaticText, 0x10af2ab10, {{32.0, 157.0}, {251.0, 39.0}}, label: '從主畫面打開，沒有網路也能用，檔案也不會被 Safari 清掉。', value: 從主畫面打開，沒有網路也能用，檔案也..., Focused
+                                                  Button, 0x10af2a7a0, {{300.0, 148.0}, {74.0, 36.0}}, label: '怎麼裝', Focused
+                                                Other, 0x10af296a0, {{14.0, 226.0}, {374.0, 399.0}}, label: '開啟或新增, 片段', Focused
+                                                  Button, 0x10af2a0c0, {{32.0, 244.0}, {338.0, 168.0}}, label: '開啟檔案 Word、Excel、PowerPoint、PDF', Focused
+                                                  Button, 0x10af29d60, {{32.0, 428.0}, {105.0, 148.0}}, label: '新文件', Focused
+                                                  Button, 0x10af29a00, {{148.0, 428.0}, {106.0, 148.0}}, label: '新試算表', Focused
+                                                  Button, 0x10af28fc0, {{265.0, 428.0}, {105.0, 148.0}}, label: '新簡報', Focused
+                                                  Other, 0x10af28c70, {{32.0, 592.0}, {338.0, 20.0}}, Focused
+                                                    StaticText, 0x10af32170, {{32.0, 593.0}, {220.0, 17.0}}, label: '檔案只在這台裝置裡處理，不會上傳。', value: 檔案只在這台裝置裡處理，不會上傳。, Focused
+                                                Other, 0x10af324c0, {{14.0, 655.0}, {374.0, 25.0}}, label: '我的檔案', value: 2, Focused
+                                                  StaticText, 0x10af32840, {{14.0, 656.0}, {72.0, 23.0}}, label: '我的檔案', value: 我的檔案, Focused
+                                                Other, 0x10af32bc0, {{14.0, 686.0}, {374.0, 24.0}}, Focused
+                                                  StaticText, 0x10af32f10, {{14.0, 688.0}, {328.0, 19.0}}, label: '打開或新增的檔案會留在這裡，下次可以接著做。', value: 打開或新增的檔案會留在這裡，下次可以..., Focused
+                                                Other, 0x10af33280, {{14.0, 655.0}, {374.0, 10.0}}, Focused
+                                                Other, 0x10af335f0, {{14.0, 740.0}, {374.0, 25.0}}, label: '範本', value: 2, Focused
+                                                  StaticText, 0x10af33950, {{14.0, 741.0}, {36.0, 23.0}}, label: '範本', value: 範本, Focused
+                                                Other, 0x10af33cb0, {{0.0, 779.0}, {402.0, 162.0}}, Focused
+                                                  Other, 0x10af34020, {{14.0, 783.0}, {118.0, 148.0}}, Focused
+                                                    Button, 0x10af34370, {{14.0, 783.0}, {118.0, 148.0}}, label: '會議紀錄', Focused
+                                                  Other, 0x10af346e0, {{148.0, 783.0}, {118.0, 148.0}}, Focused
+                                                    Button, 0x10af34a80, {{148.0, 783.0}, {118.0, 148.0}}, label: '簽呈', Focused
+                                                  Other, 0x10af34de0, {{282.0, 783.0}, {118.0, 148.0}}, Focused
+                                                    Button, 0x10af35160, {{282.0, 783.0}, {118.0, 148.0}}, label: '履歷表', Focused
+                                                  Other, 0x10af354f0, {{416.0, 783.0}, {118.0, 148.0}}, Focused
+                                                    Button, 0x10af35890, {{416.0, 783.0}, {118.0, 148.0}}, label: '報價單', Focused
+                                                  Other, 0x10af35c10, {{550.0, 783.0}, {167.0, 148.0}}, Focused
+                                                    Button, 0x10af35fb0, {{550.0, 783.0}, {167.0, 148.0}}, label: '每月收支', Focused
+                                                  Other, 0x10af36310, {{733.0, 783.0}, {181.0, 148.0}}, Focused
+                                                    Button, 0x10af36690, {{733.0, 783.0}, {181.0, 148.0}}, label: '提案簡報', Focused
+                                              Other, 0x10af36a10, {{14.0, 981.0}, {374.0, 95.0}}, label: '內容資訊', Focused
+                                                Other, 0x10af36d90, {{14.0, 998.0}, {374.0, 44.0}}, Focused
+                                                  StaticText, 0x10af37100, {{14.0, 1000.0}, {373.0, 40.0}}, label: '編輯器由 ONLYOFFICE 修改而成，原作是 Ascensio System SIA。', value: 編輯器由 ONLYOFFICE 修改..., Focused
+                                                Other, 0x10af374a0, {{14.0, 1046.0}, {131.0, 30.0}}, Focused
+                                                  Button, 0x10af37820, {{14.0, 1046.0}, {70.0, 30.0}}, label: '關於與授權', Focused
+                                                  Link, 0x10af37b80, {{103.0, 1052.0}, {42.0, 18.0}}, label: '原始碼', Focused
+                                                    StaticText, 0x10af37ed0, {{103.0, 1052.0}, {42.0, 18.0}}, label: '原始碼', value: 原始碼, Focused
+                                              Other, 0x10af389e0, {{0.0, 62.0}, {402.0, 10.0}}, label: '應用程式狀態', Focused
+                                    Other, 0x10af38d30, {{0.0, 0.0}, {402.0, 874.0}}
+                                      Other, 0x10af390a0, {{0.0, 727.2}, {402.0, 146.8}}
+                                        Image, 0x10af393e0, {{-120.0, 732.0}, {642.0, 284.0}}, identifier: 'AdditionalDimmingOverlay'
+                                        Other, 0x10af39730, {{0.0, 727.2}, {402.0, 146.8}}
+                                          Other, 0x10af39aa0, {{0.0, 727.2}, {402.0, 146.8}}
+                                        Other, 0x10af39e10, {{0.0, 727.2}, {402.0, 146.8}}
+                                          Other, 0x10af3a160, {{0.0, 727.2}, {402.0, 146.8}}
+                                          Other, 0x10af3a4c0, {{0.0, 727.2}, {402.0, 146.8}}
+                                    Other, 0x10af3a820, {{369.0, 62.0}, {30.0, 750.0}}, label: '垂直捲軸, 2頁', value: 0%
+                                      Other, 0x10af3ab80, {{396.0, 65.0}, {3.0, 696.3}}
+                                    Other, 0x10af3aee0, {{62.0, 841.0}, {278.0, 30.0}}, label: '水平捲軸, 1頁', value: 0%
+                                      Other, 0x10af3b240, {{65.0, 868.0}, {272.0, 3.0}}
+                                    Other, 0x10af3b5e0, {{369.0, 62.0}, {30.0, 750.0}}, label: '垂直捲軸, 2頁', value: 0%
+                                      Other, 0x10af3b980, {{396.0, 65.0}, {3.0, 696.3}}
+                                    Other, 0x10af3bd00, {{62.0, 841.0}, {278.0, 30.0}}, label: '水平捲軸, 1頁', value: 0%
+                                      Other, 0x10af3c080, {{65.0, 868.0}, {272.0, 3.0}}
+                              Other, 0x10af3c3f0, {{62.0, 841.0}, {278.0, 30.0}}, label: '水平捲軸, 1頁', value: 0%
+                                Other, 0x10af3c790, {{59.0, 868.0}, {284.0, 3.0}}
+                              Other, 0x10af3cb00, {{62.0, 841.0}, {278.0, 30.0}}, label: '水平捲軸, 1頁', value: 0%
+                                Other, 0x10af3ce60, {{59.0, 868.0}, {284.0, 3.0}}
+                        Other, 0x10af3d1c0, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'CapsuleViewController'
+                          Other, 0x10af3d530, {{0.0, 776.0}, {402.0, 98.0}}
+                            Other, 0x10af3d8b0, {{0.0, 776.0}, {402.0, 98.0}}
+                              Other, 0x10af3dc40, {{0.0, 776.0}, {402.0, 98.0}}
+                                Other, 0x10af3dfc0, {{0.0, 776.0}, {402.0, 98.0}}
+                                  Other, 0x10af3e330, {{0.0, 776.0}, {402.0, 98.0}}
+                                    Other, 0x10af3e6b0, {{0.0, 776.0}, {402.0, 98.0}}
+                                      Other, 0x10af3ea30, {{0.0, 776.0}, {402.0, 98.0}}
+                                  Other, 0x10af3eda0, {{0.0, 776.0}, {402.0, 98.0}}
+                                    Other, 0x10af3f120, {{0.0, 776.0}, {402.0, 98.0}}
+                            Other, 0x10af3f4c0, {{34.0, 792.0}, {48.0, 48.0}}
+                              Other, 0x10af3f810, {{34.0, 792.0}, {48.0, 48.0}}
+                                Button, 0x10af3fb70, {{34.0, 792.0}, {48.0, 48.0}}, identifier: 'BackButton', label: '返回', Disabled
+                            Other, 0x10af3fef0, {{90.0, 792.0}, {222.0, 48.0}}
+                              Other, 0x10af40260, {{90.0, 792.0}, {222.0, 48.0}}
+                                Other, 0x10af405c0, {{90.0, 792.0}, {222.0, 48.0}}
+                                  Other, 0x10af40920, {{90.0, 792.0}, {222.0, 48.0}}, identifier: 'CapsuleNavigationBar?isSelected=true&isDistractionControlOverlayUp=false', Selected
+                                    Button, 0x10af40c70, {{94.0, 796.0}, {40.0, 40.0}}, identifier: 'PageFormatMenuButton', label: '頁面選單'
+                                      StaticText, 0x10af40ff0, {{94.0, 796.0}, {0.0, 0.0}}
+                                    TextField, 0x10af41350, {{165.7, 806.0}, {71.0, 20.3}}, identifier: 'TabBarItemTitle', label: '網址', value: ‎localhost
+                                    Button, 0x10af416b0, {{281.3, 805.7}, {17.7, 21.0}}, identifier: 'ReloadButton', label: '重新整理'
+                            Other, 0x10af41a10, {{320.0, 792.0}, {48.0, 48.0}}
+                              Other, 0x10af41d60, {{320.0, 792.0}, {48.0, 48.0}}
+                                Button, 0x10af42860, {{320.0, 792.0}, {48.0, 48.0}}, identifier: 'MoreMenuButton', label: '更多'
+                  Other, 0x10af42be0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x10af42f30, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x10af43290, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x10af43600, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x10af43970, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10af43cd0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10af44030, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x10af28930, pid: 5200, label: 'Safari'
+Query chain:
+ →Find: Application 'com.apple.mobilesafari'
+  Output: {
+    Application, 0x10c13b0f0, pid: 5200, label: 'Safari'
+  }
