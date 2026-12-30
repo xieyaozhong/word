@@ -11,75 +11,194 @@ export const ENGINE_URL = new URL(`../engine/${ENGINE_ID}/`, import.meta.url).hr
 
 const LOCAL = location.protocol === 'app:'; // Mac app：引擎就在 app 裡
 
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** 網路偶爾會斷一下：隔一會兒再試，真的連不上才放棄（error.offline）。 */
+export async function insist(work) {
+  for (let tries = 1; ; tries += 1) {
+    try {
+      return await work();
+    } catch (error) {
+      if (!(error instanceof TypeError)) throw error; // 不是網路的問題
+      if (tries === 5 || !navigator.onLine) throw Object.assign(error, { offline: true });
+      await pause(300 * tries);
+    }
+  }
+}
+
 let worker = null;
+
+/** 接手這一頁的 service worker 和這一頁是不是同一版（剛更新的時候會有一段時間不一樣）。 */
+export async function isCurrent() {
+  if (!navigator.serviceWorker.controller) return false;
+  const response = await fetch(`${ENGINE_URL}version`).catch(() => null); // 舊版的不認得這個網址，會說找不到
+  return response?.ok === true && await response.text() === ENGINE_ID;
+}
 
 /** service worker 是編輯器的「網路」，沒有它就開不了檔。 */
 function startWorker() {
   worker ??= (async () => {
-    if (!navigator.serviceWorker) throw Object.assign(new Error('這個瀏覽器（或無痕視窗）不能執行編輯器'), { unsupported: true });
-    const registering = navigator.serviceWorker.register(new URL('../sw.js', import.meta.url), { updateViaCache: 'none' });
-    if (navigator.serviceWorker.controller) { // 已經接手這一頁就能用了。不等 register()：網路很慢的時候，它會卡在檢查新版本
-      registering.catch(() => {});
-      return;
-    }
+    const { serviceWorker } = navigator;
+    if (!serviceWorker) throw Object.assign(new Error('這個瀏覽器（或無痕視窗）不能執行編輯器'), { unsupported: true });
+    const registering = insist(() => serviceWorker.register(new URL('../sw.js', import.meta.url), { updateViaCache: 'none' }))
+      .catch((error) => { throw Object.assign(error, { unsupported: !error.offline }); });
+    registering.catch(() => {});
+    if (await isCurrent()) return; // 不等 register()：網路很慢的時候，它會卡在檢查新版本
+    // 第一次來、剛換新版，或按了「強制重新整理」：等對的那一版接手這一頁。
+    // 換新版的時候不要一直去問：舊的那一個要閒下來，新的才接得了手
     const registration = await registering;
-    await navigator.serviceWorker.ready;
-    if (navigator.serviceWorker.controller) return;
-    // 第一次來，或按了「強制重新整理」：請它接手這一頁
-    const taken = new Promise((resolve) => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
-    registration.active.postMessage('claim');
-    await Promise.race([taken, new Promise((resolve) => setTimeout(resolve, 3000))]);
+    if (serviceWorker.controller) await registration.update().catch(() => {});
+    for (const start = Date.now(); Date.now() - start < 30000;) {
+      const taken = new Promise((resolve) => serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
+      const next = registration.installing ?? registration.waiting;
+      if (!next) registration.active?.postMessage('claim');
+      await Promise.race([taken, pause(next ? 10000 : 500)]);
+      if (await isCurrent()) break;
+    }
+    setTimeout(() => serviceWorker.controller?.postMessage('keep'), 8000); // 引擎先下載，文房自己的檔案晚一點再存起來
   })();
   worker.catch(() => { worker = null; });
   return worker;
 }
 
+/** 舊版的引擎不用留了。 */
+export const tidy = () => navigator.serviceWorker?.controller?.postMessage('tidy');
+
+const complete = new Set(); // 確定都下載好的清單，不用再檢查
+
+let table = null;
+
+/** 開每一種檔案要用到哪些檔（tools/engine/warm.py、brotli.py）：{ word: [[路徑, 下載大小, 解開後大小, .br 的大小], …], … }。要先有 service worker。 */
+function lists() {
+  table ??= fetch(`${ENGINE_URL}warm.json`).then((response) => (response.ok ? response.json() : {}));
+  table.catch(() => { table = null; });
+  return table;
+}
+
+/** Safari 和 Firefox 解得開 Brotli，可以下載比較小的 .br；Chrome 還不行，用 gzip。sw.js 和 convert.worker.js 也這樣選。 */
+const BROTLI = (() => { try { return Boolean(new DecompressionStream('brotli')); } catch { return false; } })();
+const pick = ([path, size, full, small]) => (!BROTLI || !small ? [path, size, full] : path.endsWith('.gz') ? [path.replace(/gz$/, 'br'), small, small] : [path, small, full]);
+
+// 下載的順序：編輯器的畫面要用的先，到齊就可以開始載入它；引擎、轉換器、字型接著來，編輯器用到的時候會等
+const rank = (path, background) => (/^x2t\//.test(path) ? (background ? 3 : 1) : /^fonts\//.test(path) ? 2 : /\/sdk-all\.js$|\/libfont\/|\/spell\/|ChartStyles|\/main\/code\.js$/.test(path) ? 1 : 0);
+
+let urgent = 0; // 正在開幾份檔案
+let calm = []; // 等它們開好的
+const quiet = () => (urgent ? new Promise((resolve) => { calm.push(resolve); }) : null);
+
+/** 開檔的時候，背景的下載先停下來。 */
+function rush(work) {
+  urgent += 1;
+  const done = () => {
+    urgent -= 1;
+    if (urgent) return;
+    for (const go of calm) go();
+    calm = [];
+  };
+  work.then(done, done);
+  return work;
+}
+
 /**
- * 準備好開某一種檔案要用的程式。第一次要下載，之後都在快取裡。
+ * 下載開某一種檔案要用的程式。第一次才要下載，之後都在快取裡。
  * @param {string|string[]} kinds  清單的名字，見 tools/engine/warm.py
- * @param {(loaded: number, total: number) => void} [onProgress]
- * @param {number} [lanes]  同時下載幾個
+ * @param {object} [o]
+ * @param {(loaded: number, total: number) => void} [o.onProgress]
+ * @param {boolean} [o.background]  先準備好而已：慢慢下載，有檔案正在等的時候就讓它
+ * @returns {{ code: Promise<void>, all: Promise<void> }}  code：可以開始載入編輯器了；all：全部到齊了
  */
-export async function engineReady(kinds, onProgress, lanes = 8) {
-  await startWorker();
-  if (LOCAL) return;
-  const response = await fetch(`${ENGINE_URL}warm.json`).catch((error) => { throw Object.assign(error, { offline: true }); });
-  if (!response.ok) return;
-  const lists = await response.json(); // { word: [[路徑, 下載大小, 解開後大小], …], … }
-  const cache = await caches.open(`engine-${ENGINE_ID}`);
-  const have = new Set((await cache.keys()).map(({ url }) => url));
-  const wanted = new Map([].concat(kinds).flatMap((kind) => lists[kind] ?? []).map((file) => [file[0], file]));
-  const missing = [...wanted.values()].filter(([path]) => !have.has(ENGINE_URL + path));
-  const total = missing.reduce((sum, [, size]) => sum + size, 0);
-  if (!total) return;
-  const report = () => onProgress?.(missing.reduce((sum, [path]) => sum + (downloads.get(path)?.loaded ?? 0), 0), total);
-  const queue = missing.values();
-  await Promise.all(Array.from({ length: lanes }, async () => {
-    for (const [path, size, full] of queue) {
-      await download(path, size, full, report).catch(() => download(path, size, full, report)).catch((error) => {
-        if (error instanceof TypeError) throw Object.assign(error, { offline: true }); // 連不上網路
+export function fetchEngine(kinds, { onProgress, background = false } = {}) {
+  let codeReady;
+  const code = new Promise((resolve) => { codeReady = resolve; });
+  const all = (async () => {
+    await startWorker();
+    const names = [].concat(kinds).filter((kind) => !complete.has(kind));
+    if (LOCAL || !names.length) return;
+    const wanted = await lists().catch((error) => { throw Object.assign(error, { offline: true }); });
+    const cache = await caches.open(`engine-${ENGINE_ID}`);
+    const have = new Set((await cache.keys()).map(({ url }) => url));
+    const files = new Map(names.flatMap((kind) => wanted[kind] ?? []).map((file) => [file[0], pick(file)]));
+    const queue = [...files.values()].filter(([path]) => !have.has(ENGINE_URL + path) && !have.has(ENGINE_URL + path.replace(/br$/, 'gz')))
+      .sort(([a], [b]) => rank(a, background) - rank(b, background));
+    const first = ([path]) => rank(path, background) === 0;
+    let left = queue.filter(first).length;
+    if (!left) codeReady();
+    const total = queue.reduce((sum, [, size]) => sum + size, 0);
+    const report = () => onProgress?.(queue.reduce((sum, [path]) => sum + (downloads.get(path)?.loaded ?? 0), 0), total);
+    await inOrder(queue, background, async (file, listen) => {
+      const [path] = file;
+      const progress = () => { report(); listen(); };
+      await insist(() => download(file, progress, background)).catch((error) => {
+        if (error.offline) throw error;
         console.warn('先跳過', path, error); // 編輯器需要時會再下載
       });
-    }
-  }));
+      if (first(file) && --left === 0) codeReady();
+    });
+    for (const kind of names) complete.add(kind);
+  })();
+  all.then(codeReady, codeReady);
+  if (!background) rush(all);
+  return { code, all };
+}
+
+/** 趁空閒先下載好。 */
+export const engineReady = (kinds, onProgress) => fetchEngine(kinds, { onProgress, background: true }).all;
+
+/**
+ * 照順序下載。小檔案同時要很多個，才不會一直等來回；大檔案前一個快好了才開始下一個，不然全部分著頻寬，急著用的反而晚到。
+ * @param {Array<[string, number, number]>} queue
+ */
+async function inOrder(queue, background, get) {
+  const most = background ? 6 : 32;
+  const active = new Set();
+  const start = { time: 0, loaded: 0 };
+  let wake, failed;
+  const listen = () => wake?.();
+  const loaded = (files) => files.reduce((sum, [path]) => sum + (downloads.get(path)?.loaded ?? 0), 0);
+  /** 還沒到的夠不夠多：照目前的速度，至少要有 0.15 秒的量，線路才不會空下來。 */
+  const enough = () => {
+    const files = [...active];
+    const now = performance.now();
+    const got = loaded(queue);
+    if (!start.time && got) Object.assign(start, { time: now, loaded: got });
+    const speed = now - start.time > 100 && start.time ? (got - start.loaded) / (now - start.time) : 0; // 位元組／毫秒
+    return files.reduce((sum, [, size]) => sum + size, 0) - loaded(files) > Math.min(Math.max(speed * 150, 200_000), 3_000_000);
+  };
+  for (const file of queue) {
+    while (active.size && (active.size >= most || enough())) await new Promise((resolve) => { wake = resolve; });
+    if (background) await quiet();
+    if (failed) break;
+    active.add(file);
+    get(file, listen).catch((error) => { failed ??= error; }).then(() => {
+      active.delete(file);
+      listen();
+    });
+  }
+  while (active.size && !failed) await new Promise((resolve) => { wake = resolve; });
+  if (failed) throw failed;
 }
 
 const downloads = new Map(); // 正在下載或下載過的檔案：路徑 → { loaded, done, listeners }
 
-/** 下載一個引擎檔（service worker 會存進快取）。同一個檔案同時只下載一次。 */
-function download(path, size, full, report) {
+/** 下載一個引擎檔（service worker 會存進快取）。同一個檔案同時只下載一次。quietly：不用知道下載到哪裡，內容不經過這裡，比較省力。 */
+function download([path, size, full], report, quietly) {
   let item = downloads.get(path);
   if (!item) {
     item = { loaded: 0, listeners: new Set() };
     downloads.set(path, item);
+    const tell = () => { for (const listener of item.listeners) listener(); };
     item.done = (async () => {
-      const response = await fetch(ENGINE_URL + path);
+      const response = await fetch(`${ENGINE_URL}${path}?${quietly ? 'keep' : 'watch'}`);
       if (!response.ok) throw new Error(`HTTP ${response.status} ${path}`);
-      const reader = response.body.getReader();
-      for (let part; !(part = await reader.read()).done;) {
-        item.loaded += part.value.length * size / full;
-        for (const listener of item.listeners) listener();
+      if (quietly) item.loaded = size;
+      else {
+        const reader = response.body.getReader();
+        for (let part; !(part = await reader.read()).done;) {
+          item.loaded += part.value.length * size / full;
+          tell();
+        }
       }
+      tell();
     })();
     item.done.catch(() => downloads.delete(path));
   }
@@ -96,7 +215,7 @@ function loadApi() {
     script.onload = () => resolve(window.DocsAPI);
     script.onerror = () => {
       api = null;
-      reject(new Error('載入不了編輯器。請檢查網路後再試一次。'));
+      reject(Object.assign(new Error('載入不了編輯器'), { offline: true }));
     };
     document.head.append(script);
   });
@@ -118,6 +237,116 @@ export function setEditorTheme(dark) {
   } catch { /* 沒有 localStorage 時用預設 */ }
 }
 
+// ------------------------------------------------------------------ 編輯器的畫面
+//
+// 載入編輯器要一兩秒，和開哪一個檔案無關。所以首頁閒著的時候先載好一個備用（prepare），開檔時直接把檔案交給它。
+
+const WAITING = 'wenfang-waiting'; // 還沒有要開的檔案。編輯器收到這個代號會繼續等（tools/engine/editor.js）
+let spare = null; // 備用的編輯器
+
+const TYPE = { word: 'docx', cell: 'xlsx', slide: 'pptx' };
+
+/** 影響編輯器怎麼載入的設定。備用的那一個要完全一樣才能用。 */
+const lookOf = (kind, settings, { view = false, isForm, type = TYPE[kind] } = {}) => ({
+  kind, type, view, isForm, touch: Boolean(settings.touch) && ['word', 'cell', 'slide'].includes(kind), // touch：手指用的畫面
+  name: settings.name, dark: settings.dark, compact: settings.compact, small: settings.small, narrow: settings.narrow,
+});
+
+/** 在 holder 裡載入一個編輯器，等著收檔案。 */
+function launch(DocsAPI, holder, look) {
+  const { kind, view, touch } = look;
+  const id = `editor-${crypto.randomUUID()}`;
+  const events = {};
+  const frame = { look, holder, events, born: Date.now(), started: false };
+  frame.start = new Promise((resolve) => {
+    events.onAppReady = () => {
+      frame.started = true;
+      resolve();
+    };
+  });
+  setEditorTheme(look.dark);
+  const slot = document.createElement('div');
+  slot.id = id;
+  holder.replaceChildren(slot);
+  const call = (name) => (event) => events[name]?.(event);
+  frame.api = new DocsAPI.DocEditor(id, {
+    width: '100%', height: '100%', type: touch ? 'mobile' : 'desktop', documentType: kind,
+    document: { key: WAITING, title: '文房', fileType: look.type, url: ENGINE_URL, isForm: look.isForm, permissions: permissions(view) },
+    editorConfig: {
+      mode: view ? 'view' : 'edit', lang: 'zh-TW', region: 'zh-TW',
+      user: { id: 'me', name: look.name },
+      coEditing: { mode: 'strict', change: false }, // 單人使用：按下存檔才算存檔
+      customization: {
+        forcesave: true, autosave: false, about: true, feedback: false, help: false, suggestFeature: false, goback: false, plugins: false,
+        macros: true, macrosMode: 'warn', mentionShare: false, compatibleFeatures: false, unit: 'cm', compactHeader: true, toolbarHideFileName: true,
+        zoom: kind === 'slide' ? -1 : look.small || (look.narrow && kind !== 'cell') ? -2 : 100, // -1：整頁，-2：頁寬
+        compactToolbar: look.compact, hideRightMenu: look.compact || look.narrow, hideRulers: look.small, hideNotes: look.small, anonymous: { request: false }, uiTheme: look.dark ? 'theme-night' : 'theme-white',
+        mobile: { forceView: false, disableForceDesktop: true },
+        features: { featuresTips: false, tabStyle: { mode: 'line', change: true }, tabBackground: { mode: 'header', change: true } },
+      },
+    },
+    events: Object.fromEntries(['onAppReady', 'onDocumentReady', 'onUserActionRequired', 'onDocumentStateChange', 'onDownloadAs', 'onError'].map((name) => [name, call(name)])),
+  });
+  frame.element = holder.querySelector('iframe');
+  frame.broken = new Promise((resolve) => { // 有程式檔載不到（tools/engine/editor.js）
+    addEventListener('message', function hear({ data, source }) {
+      if (data !== 'wenfang-broken' || source !== frame.element?.contentWindow) return;
+      removeEventListener('message', hear);
+      resolve();
+    });
+  });
+  return frame;
+}
+
+const permissions = (view) => ({ edit: !view, review: !view, comment: !view, fillForms: !view, download: true, print: true, copy: true, protect: true, chat: false });
+
+/** 先載好一個編輯器備用，字型也先載入。 */
+export async function prepare(holder, kind, settings) {
+  const look = lookOf(kind, settings);
+  if (spare && same(spare.look, look)) return;
+  const DocsAPI = await loadApi();
+  if (holder.firstChild && !spare) return; // 已經在開檔了
+  discard();
+  const frame = spare = launch(DocsAPI, holder, look);
+  frame.broken.then(() => spare === frame && discard());
+  frame.start.then(async () => spare === frame && frame.element.contentWindow.wenfangFonts.preload(await fontsOf.get(look)));
+  await Promise.race([spare.start, pause(15000)]);
+}
+
+/** 上次開這種檔案用到哪些字型檔，下次多半也是。第一次用基本的那些。 */
+const fontsOf = {
+  key: ({ kind }) => `wenfang:fonts:${ENGINE_ID}:${kind}`,
+  async get(look) {
+    try {
+      const last = localStorage.getItem(this.key(look));
+      if (last) return last.split(' ');
+    } catch { /* 沒有就用基本的 */ }
+    const list = (await lists().catch(() => ({})))[look.touch ? `touch-${look.kind}` : look.kind] ?? [];
+    return list.flatMap(([path]) => /^fonts\/([\w-]+)\.gz$/.exec(path)?.[1] ?? []);
+  },
+  set(look, ids) {
+    try { if (ids.length) localStorage.setItem(this.key(look), ids.slice(0, 60).join(' ')); } catch { /* 沒有就算了 */ }
+  },
+};
+
+/** 不要備用的編輯器了。 */
+export function discard() {
+  spare?.api.destroyEditor();
+  spare?.holder.replaceChildren();
+  spare = null;
+}
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/** 拿備用的來用；不合用就丟掉。載入太久還沒好的，八成是哪裡出錯了，也不用。 */
+function takeSpare(holder, look) {
+  if (spare?.holder !== holder) return null;
+  if (!same(spare.look, look) || (!spare.started && Date.now() - spare.born > 20000)) return void discard();
+  const frame = spare;
+  spare = null;
+  return frame;
+}
+
 export class Editor {
   /**
    * @param {object} o
@@ -135,9 +364,16 @@ export class Editor {
    * @param {AbortSignal} [o.signal]           不等了
    */
   static async open(o) {
-    const editor = new Editor();
-    await editor.#open(o);
-    return editor;
+    for (let tries = 3; ; tries -= 1) {
+      const editor = new Editor();
+      try {
+        await rush(editor.#open(o));
+        return editor;
+      } catch (error) {
+        if (!error.broken || tries === 1) throw error;
+        console.warn('編輯器少了檔案，重新載入', error);
+      }
+    }
   }
 
   #open({ holder, file, converter, settings, onSave, onSaveAs, onPassword, onChange, onError, onPrompt, download, signal }) {
@@ -150,7 +386,6 @@ export class Editor {
       this.kind = kindOf(ext);
       this.converter = converter;
       this.view = isViewOnly(ext);
-      this.touch = Boolean(settings.touch) && ['word', 'cell', 'slide'].includes(this.kind); // 手指用的畫面
       this.ready = false;
       this.typing = false; // 正在儲存格裡輸入
       this.activity = 0;
@@ -160,70 +395,63 @@ export class Editor {
         version: `${DocsAPI.DocEditor.version()}-${this.#build(DocsAPI)}`,
         onSave, onPassword,
         snapshot: () => this.snapshot(),
+        glyphs: () => this.frame.contentWindow.wenfangFonts.parts(),
         toHtml: () => this.sdk.asc_nativeGetHtml(),
         render: (bin, media) => render({ name: file.name, data: bin, media, ext: 'bin' }, { converter, settings, download }),
       });
       this.server.password = file.password;
-      setEditorTheme(settings.dark);
+      if (!file.password) this.server.start();
 
-      const slot = document.createElement('div');
-      slot.id = `editor-${key}`;
-      holder.replaceChildren(slot);
       const { view } = this;
       this.pending = null;
-      this.api = new DocsAPI.DocEditor(slot.id, {
-        width: '100%', height: '100%', type: this.touch ? 'mobile' : 'desktop', documentType: this.kind,
-        document: {
-          key, title: file.name, fileType: ext === 'md' || file.ext === 'bin' ? saveExt(ext) : ext,
-          url: `${ENGINE_URL}cache/files/${key}/origin.${ext}`, // 編輯器規定要有；實際的內容由 DocServer 給
-          isForm: this.kind === 'pdf' ? isPdfForm(file.data) : undefined,
-          permissions: { edit: !view, review: !view, comment: !view, fillForms: !view, download: true, print: true, copy: true, protect: true, chat: false },
+      const look = lookOf(this.kind, settings, { view, isForm: this.kind === 'pdf' ? isPdfForm(file.data) : undefined, type: TYPE[this.kind] ?? ext });
+      const frame = takeSpare(holder, look) ?? launch(DocsAPI, holder, look);
+      this.touch = look.touch;
+      this.api = frame.api;
+      this.frame = frame.element;
+      frame.broken.then(() => this.ready || reject(Object.assign(new Error('編輯器載入不完整'), { broken: true, offline: !navigator.onLine })));
+      Object.assign(frame.events, {
+        onDocumentReady: () => {
+          this.ready = true;
+          this.frame.contentWindow.wenfangFonts.opened();
+          if (settings.small && !this.touch) this.sdk.ShowThumbnails?.(false);
+          this.#watch(onSaveAs);
+          resolve();
+          if (TYPE[this.kind]) setTimeout(() => this.frame && fontsOf.set(look, this.frame.contentWindow.wenfangFonts.loaded()), 3000);
         },
-        editorConfig: {
-          mode: view ? 'view' : 'edit', lang: 'zh-TW', region: 'zh-TW',
-          user: { id: 'me', name: settings.name },
-          coEditing: { mode: 'strict', change: false }, // 單人使用：按下存檔才算存檔
-          customization: {
-            forcesave: true, autosave: false, about: true, feedback: false, help: false, suggestFeature: false, goback: false, plugins: false,
-            macros: true, macrosMode: 'warn', mentionShare: false, compatibleFeatures: false, unit: 'cm', compactHeader: true, toolbarHideFileName: true,
-            zoom: this.kind === 'slide' ? -1 : settings.small || (settings.narrow && this.kind !== 'cell') ? -2 : 100, // -1：整頁，-2：頁寬
-            compactToolbar: settings.compact, hideRightMenu: settings.compact || settings.narrow, hideRulers: settings.small, hideNotes: settings.small, anonymous: { request: false }, uiTheme: settings.dark ? 'theme-night' : 'theme-white',
-            mobile: { forceView: false, disableForceDesktop: true },
-            features: { featuresTips: false, tabStyle: { mode: 'line', change: true }, tabBackground: { mode: 'header', change: true } },
-          },
+        onUserActionRequired: () => onPrompt?.(),
+        onDocumentStateChange: ({ data }) => {
+          if (this.ready) onChange(data);
         },
-        events: {
-          onDocumentReady: () => {
-            this.ready = true;
-            if (settings.small && !this.touch) this.sdk.ShowThumbnails?.(false);
-            this.#watch(onSaveAs);
-            resolve();
-          },
-          onUserActionRequired: () => onPrompt?.(),
-          onDocumentStateChange: ({ data }) => {
-            if (this.ready) onChange(data);
-          },
-          onDownloadAs: async ({ data }) => {
-            const job = this.pending;
-            this.pending = null;
-            try {
-              const response = await fetch(data.url);
-              if (!response.ok) throw new Error(`HTTP ${response.status}`);
-              job?.resolve(new Uint8Array(await response.arrayBuffer()));
-            } catch (error) {
-              job?.reject(error);
-            }
-          },
-          onError: ({ data }) => {
-            const error = Object.assign(new Error(data.errorDescription || `編輯器錯誤 ${data.errorCode}`), { code: data.errorCode, cause: this.server?.failure });
-            this.pending?.reject(error);
-            this.pending = null;
-            if (this.ready) onError(error);
-            else reject(error);
-          },
+        onDownloadAs: async ({ data }) => {
+          const job = this.pending;
+          this.pending = null;
+          try {
+            const response = await fetch(data.url);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            job?.resolve(new Uint8Array(await response.arrayBuffer()));
+          } catch (error) {
+            job?.reject(error);
+          }
+        },
+        onError: ({ data }) => {
+          const error = Object.assign(new Error(data.errorDescription || `編輯器錯誤 ${data.errorCode}`), { code: data.errorCode, cause: this.server?.failure });
+          this.pending?.reject(error);
+          this.pending = null;
+          if (this.ready) onError(error);
+          else reject(error);
         },
       });
-      this.frame = holder.querySelector('iframe');
+      frame.start.then(() => this.frame?.contentWindow.postMessage(JSON.stringify({
+        command: 'openDocument',
+        data: {
+          doc: {
+            key, title: file.name, fileType: ext === 'md' || file.ext === 'bin' ? saveExt(ext) : ext,
+            url: `${ENGINE_URL}cache/files/${key}/origin.${ext}`, // 編輯器規定要有；實際的內容由 DocServer 給
+            isForm: look.isForm, permissions: permissions(view),
+          },
+        },
+      }), location.origin));
     })).catch((error) => {
       this.close();
       throw error;

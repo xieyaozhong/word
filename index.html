@@ -16,6 +16,20 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="app/app.css">
+<link rel="modulepreload" href="app/convert.js"><link rel="modulepreload" href="app/editor.js"><link rel="modulepreload" href="app/engine-id.js"><link rel="modulepreload" href="app/files.js">
+<link rel="modulepreload" href="app/formats.js"><link rel="modulepreload" href="app/home.js"><link rel="modulepreload" href="app/install.js"><link rel="modulepreload" href="app/screen.js">
+<link rel="modulepreload" href="app/server.js"><link rel="modulepreload" href="app/settings.js"><link rel="modulepreload" href="app/store.js"><link rel="modulepreload" href="app/ui.js">
+<script>
+// 剛換新版時，瀏覽器可能拿到新舊混在一起的檔案而跑不起來：全部重新下載再開一次。
+addEventListener('error', ({ filename }) => {
+  try {
+    if (window.wenfangDebug || !filename?.includes('/app/') || Date.now() - sessionStorage.getItem('wenfang:retry') < 60000) return;
+    sessionStorage.setItem('wenfang:retry', Date.now());
+  } catch { return; }
+  const files = [...document.querySelectorAll('link[rel=modulepreload], script[src]')].map((item) => fetch(item.href || item.src, { cache: 'reload' }));
+  Promise.allSettled(files).then(() => location.reload());
+});
+</script>
 <script type="module" src="app/main.js"></script>
 </head>
 <body>

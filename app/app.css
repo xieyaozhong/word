@@ -150,6 +150,7 @@ footer .plain:hover, footer a:hover { background: none; color: var(--ink); }
 /* ---------------------------------------------------------------- 編輯畫面 */
 
 #desk { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--desk); }
+#desk.waiting { visibility: hidden; pointer-events: none; } /* 先載好的編輯器在這裡等 */
 .bar { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: env(safe-area-inset-top) max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left)); background: var(--mat); color: #fff; font-size: 14px; user-select: none; -webkit-user-select: none; }
 .bar button { display: flex; align-items: center; gap: 2px; height: 30px; padding: 0 10px; border-radius: 5px; white-space: nowrap; }
 .bar button:hover, .bar button[aria-expanded='true'] { background: rgb(255 255 255 / .14); }

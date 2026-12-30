@@ -5,6 +5,7 @@
 負責 docx、xlsx、pptx 等檔案和編輯器內部格式之間的轉換。
 
 編譯在 GitHub Actions 上跑（`.github/workflows/x2t.yml`），不用在自己的電腦安裝任何東西。
+編好之後再用 [`lite/`](lite/README.md) 做出載入比較快的兩個版本，網站用的是那兩個。
 
 ## 來源與修改
 

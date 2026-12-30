@@ -1,7 +1,7 @@
 // 把一切接起來：開檔、存檔、備份、回首頁。
 
-import { Converter } from './convert.js';
-import { ENGINE_URL, Editor, engineReady } from './editor.js';
+import { Converter, converterFor } from './convert.js';
+import { ENGINE_URL, Editor, engineReady, fetchEngine, insist, isCurrent, prepare, tidy } from './editor.js';
 import * as files from './files.js';
 import { SAVE_AS, baseOf, canOpen, extOf, kindOf, nameOf, saveExt, withExt } from './formats.js';
 import * as home from './home.js';
@@ -28,15 +28,79 @@ const phone = touch && Math.min(screen.width, screen.height) < 600;
 const usesTouch = () => touch && (settings.layout === 'auto' ? phone : settings.layout === 'touch');
 /** 開這種檔案要先下載哪一份清單（engine/…/warm.json）。 */
 const parts = (kind) => (usesTouch() && ['word', 'cell', 'slide', 'more'].includes(kind) ? `touch-${kind}` : kind);
+/** 編輯器的樣子。 */
+const look = () => ({ name: settings.name || mac?.userName || '我', dark: isDark(), compact: settings.toolbar === 'compact' || innerWidth < 700, small: innerWidth < 700, narrow: innerWidth < 1100, touch: usesTouch() });
 
 // ------------------------------------------------------------------ 畫面
 
 function show(view) {
   $('#home').hidden = view !== 'home';
-  $('#desk').hidden = view !== 'desk';
+  const desk = $('#desk');
+  desk.hidden = view !== 'desk';
+  desk.classList.remove('waiting');
+  desk.inert = false;
   if (view === 'home') {
     document.title = '文房';
     $('#holder').replaceChildren();
+    if (outdated) return location.reload();
+    getReady();
+  }
+}
+
+// 打開文房時先用存好的檔案，同時在背景看有沒有新版（sw.js）。有的話，剛打開、還沒做任何動作就直接換；否則等回到首頁。
+let outdated = false;
+let used = false;
+for (const type of ['pointerdown', 'keydown', 'dragenter']) addEventListener(type, () => { used = true; }, { once: true, capture: true });
+function renewed() {
+  outdated = true;
+  if (!doc && !opening && !used) location.reload();
+}
+navigator.serviceWorker?.addEventListener('message', ({ data }) => data === 'updated' && renewed());
+navigator.serviceWorker?.addEventListener('controllerchange', async () => {
+  if (!await isCurrent()) renewed(); // 新版已經接手，這一頁還是舊的
+});
+
+// ------------------------------------------------------------------ 先準備好
+//
+// 載入編輯器要一兩秒，第一次還要下載。首頁閒著的時候就先做，在看不見的地方等著，點下去只要讀檔案。
+
+let turn = 0;
+
+/** 上次開的是哪一種檔案，下次多半也是。 */
+const lastKind = {
+  get() { try { return localStorage.getItem('wenfang:kind'); } catch { return null; } },
+  set(kind) { try { if (['word', 'cell', 'slide'].includes(kind)) localStorage.setItem('wenfang:kind', kind); } catch { /* 沒有就算了 */ } },
+};
+
+async function getReady() {
+  const mine = ++turn;
+  if (navigator.connection?.saveData || navigator.deviceMemory < 2) return; // 使用者要省流量，或記憶體很少
+  const start = Date.now();
+  const rest = async (until) => { // 傳回首頁是不是還閒著
+    await new Promise((resolve) => setTimeout(resolve, start + until - Date.now()));
+    return mine === turn && !doc && !opening && !document.hidden;
+  };
+  const last = lastKind.get();
+  const kind = last ?? 'word';
+  try {
+    if (!await rest(300)) return;
+    const engine = fetchEngine([parts(kind), 'zh', 'lite'], { background: true });
+    let failed = false;
+    engine.all.catch(() => { failed = true; });
+    await engine.code;
+    if (failed || !await rest(touch ? 1200 : 700)) return; // 剛打開時可能正在捲動，先不要佔用處理器
+    const desk = $('#desk');
+    desk.hidden = false; // 要真的排在畫面上，編輯器才量得到大小
+    desk.classList.add('waiting');
+    desk.inert = true;
+    await prepare($('#holder'), kind, look());
+    await engine.all;
+    if (!await rest(0)) return;
+    converter.warmUp();
+    tidy();
+    if (last) await engineReady(['word', 'cell', 'slide', 'pdf'].map(parts)); // 會用到文房的人，其他種類也先下載
+  } catch (error) {
+    console.warn('還沒辦法先載入編輯器', error);
   }
 }
 
@@ -49,6 +113,14 @@ function status(text) {
   document.title = `${doc.dirty ? '● ' : ''}${doc.name}`;
   mac?.setDocument({ name: doc.name, path: doc.source?.path ?? null, edited: doc.dirty });
 }
+
+// 少見的字要用到才下載（tools/engine/editor.js）。下載不到的時候，那個字會是空白的
+let told = 0;
+window.wenfangGlyphs = () => {
+  if (Date.now() - told < 60000) return;
+  told = Date.now();
+  toast('有些少見的字還沒下載，暫時是空白的。連上網路就會補上。', { stay: 8000 });
+};
 
 function setDirty(dirty) {
   if (!doc) return;
@@ -72,18 +144,21 @@ function settle() {
  * @param {string} [file.id]           「最近的檔案」或備份的編號
  * @param {object} [file.backup]       從備份還原
  * @param {boolean} [file.dirty]       有沒有還沒存的修改
+ * @param {boolean} [file.ready]       內容已經是編輯器自己的格式，不用轉檔（空白檔案和範本）
+ * @param {boolean} [file.blank]       空白檔案，還用不到中文字型
  */
-async function open({ name, data, source = null, id, fresh = false, backup, dirty = Boolean(backup) }) {
+async function open({ name, data, source = null, id, fresh = false, backup, dirty = Boolean(backup), ready = false, blank = false }) {
   if (opening) return;
   const ext = extOf(name);
   if (!canOpen(ext)) return toast(ext ? `打不開 .${ext} 檔案。可以開 Word、Excel、PowerPoint、OpenDocument 和 PDF。` : `「${name}」沒有副檔名，不知道是哪一種檔案。`, { bad: true });
   if (!data.length) return toast(`「${name}」是空的檔案。`, { bad: true });
   if (!await leave()) return;
 
+  const kind = kindOf(ext);
+  const native = ready || Boolean(backup && !backup.whole);
   const { signal } = opening = new AbortController();
   show('desk');
-  doc = { id: id ?? crypto.randomUUID(), name, source, fresh, dirty, editor: null, release: () => {} };
-  const { id: current } = doc;
+  const current = doc = { id: id ?? crypto.randomUUID(), name, source, fresh, dirty, editor: null, release: () => {} };
   $('#opening').hidden = false;
   $('#opening-name').textContent = name;
   $('#opening-note').textContent = '正在打開';
@@ -91,54 +166,63 @@ async function open({ name, data, source = null, id, fresh = false, backup, dirt
   bar(false);
   status('');
   try {
-    await engineReady(parts(kindOf(ext)), (loaded, total) => {
-      $('#opening-bar').value = loaded / total;
-      $('#opening-note').textContent = `第一次要先下載編輯器，之後不用。\n${megabytes(loaded)} / ${megabytes(total)} MB`;
+    // 下載、載入編輯器、轉檔同時進行
+    const engine = fetchEngine([parts(kind), !blank && kind !== 'pdf' && 'zh', !native && ext !== 'pdf' && converterFor(ext)].filter(Boolean), {
+      onProgress(loaded, total) {
+        if (loaded < total) $('#opening-bar').value = loaded / total;
+        else $('#opening-bar').removeAttribute('value');
+        $('#opening-note').textContent = loaded < total ? `第一次要先下載編輯器，之後不用。\n${megabytes(loaded)} / ${megabytes(total)} MB` : '正在打開';
+      },
     });
+    engine.all.catch((error) => opening?.signal === signal && opening.abort(error)); // 連不上網路
+    await engine.code;
     signal.throwIfAborted();
-    $('#opening-bar').removeAttribute('value');
-    $('#opening-note').textContent = '正在打開';
-    doc.release = hold(current);
-    doc.editor = await Editor.open({
+    current.release = hold(current.id);
+    const editor = await Editor.open({
       holder: $('#holder'), converter, download: files.fetchRemote, signal,
-      file: { name, data, ext: backup && !backup.whole ? 'bin' : undefined, media: backup?.media, password: backup?.password },
-      settings: { name: settings.name || mac?.userName || '我', dark: isDark(), compact: settings.toolbar === 'compact' || innerWidth < 700, small: innerWidth < 700, narrow: innerWidth < 1100, touch: usesTouch() },
+      file: { name, data, ext: native ? 'bin' : undefined, media: backup?.media, password: backup?.password },
+      settings: look(),
       onSave: save,
       onPassword: async () => {
         setDirty(true);
         while (doc?.saving) await new Promise((resolve) => setTimeout(resolve, 100));
-        if (doc?.id === current || doc?.source) await save().catch(() => {});
+        if (doc === current || doc?.source) await save().catch(() => {});
       },
       onChange: (changed) => changed && setDirty(true), // 只有真的寫進檔案才算存好，所以不理會「沒有修改」
       onPrompt: () => { $('#opening').hidden = true; },
       onSaveAs: () => $('#save-as').click(),
       onError: (error) => toast(`編輯器出了狀況：${error.message}`, { bad: true, stay: 9000 }),
     });
+    current.editor = editor;
+    opening = null;
     $('#opening').hidden = true;
     bar(true);
-    follow(doc.editor);
-    if (keeps) doc.editor.frame.contentWindow.onbeforeunload = null; // 編輯器也會自己問
-    if (backup) doc.kept = doc.editor.stamp(); // 內容就是備份，不用馬上再留一次
-    if (!fresh && !backup) {
-      const item = await recent.put({ id: doc.id, name, source, size: data.length, data: source ? undefined : data });
-      if (item) doc.id = item.id;
-      setTimeout(picture, 1200);
-    }
+    follow(editor);
+    if (keeps) editor.frame.contentWindow.onbeforeunload = null; // 編輯器也會自己問
+    if (backup) current.kept = editor.stamp(); // 內容就是備份，不用馬上再留一次
     status();
-    if (touch) doc.editor.rest();
-    else doc.editor.focus();
+    if (touch) editor.rest();
+    else editor.focus();
+    lastKind.set(kind);
+    if (!fresh && !backup) {
+      const item = await recent.put({ id: current.id, name, source, size: data.length, data: source ? undefined : data });
+      if (item) current.id = item.id;
+      setTimeout(() => doc === current && picture(), 1200);
+    }
+    if (native) setTimeout(() => engineReady(['zh', converterFor(saveExt(ext))]).catch(() => {}), 1000); // 打字、存檔時才會用到的
   } catch (error) {
+    if (opening?.signal !== signal) return void console.warn(error); // 已經開好了，是後面的紀錄沒寫成
+    const given = signal.aborted && !signal.reason.offline; // 使用者不等了
     if (signal.aborted) converter.stop(); // 檔案太大或轉換器卡住時，不要讓它一直跑
+    opening = null;
     close();
     show('home');
     home.refresh(actions);
-    if (signal.aborted) return;
+    if (given) return;
     console.error(error, error.cause);
-    const reason = error.cause?.exitCode === 90 || error.cause?.exitCode === 91 ? '密碼不對。' : error.offline ? '編輯器還沒下載完，請連上網路再試一次。'
+    const reason = error.cause?.exitCode === 90 || error.cause?.exitCode === 91 ? '密碼不對。' : error.offline || error.cause?.offline ? '編輯器還沒下載完，請連上網路再試一次。'
       : error.unsupported ? `這個瀏覽器或無痕視窗不能編輯，請用${ios ? ' Safari ' : '一般視窗'}打開文房。` : '檔案可能損壞，或不是這種格式。';
     toast(`打不開「${name}」。${reason}`, { bad: true, stay: 9000 });
-  } finally {
-    opening = null;
   }
 }
 
@@ -461,8 +545,13 @@ function leaving() {
   backup();
 }
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) leaving();
-  else trace.clear(); // 回來了。之後如果在眼前當掉，重新載入時就停在首頁，不要又開同一份
+  if (document.hidden) {
+    leaving();
+    if (touch) converter.rest();
+  } else {
+    trace.clear(); // 回來了。之後如果在眼前當掉，重新載入時就停在首頁，不要又開同一份
+    if (!doc) getReady();
+  }
 });
 addEventListener('pagehide', leaving);
 
@@ -478,7 +567,7 @@ addEventListener('beforeunload', (event) => {
 const actions = {
   async openFile() {
     try {
-      engineReady(parts('word'), undefined, 4).catch(() => {}); // 使用者選檔案的時候就先下載
+      fetchEngine([parts(lastKind.get() ?? 'word'), 'zh', 'lite']).all.then(() => converter.warmUp()).catch(() => {}); // 使用者選檔案的時候先準備
       const file = await files.pickOpen();
       if (file) await open(file);
     } catch (error) {
@@ -488,9 +577,10 @@ const actions = {
 
   async openTemplate(path, name) {
     try {
-      const response = await fetch(`templates/${path}`);
+      const response = await insist(() => fetch(`templates/${path}.bin.gz`)); // 已經轉成編輯器的格式（tools/templates/ready.mjs）
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      await open({ name: keeps ? await home.freeName(name) : name, data: new Uint8Array(await response.arrayBuffer()), fresh: true });
+      const content = new Response(response.body.pipeThrough(new DecompressionStream('gzip')));
+      await open({ name: keeps ? await home.freeName(name) : name, data: new Uint8Array(await content.arrayBuffer()), fresh: true, ready: true, blank: path.startsWith('blank') });
     } catch (error) {
       home.failed(error, '下載不到範本。請檢查網路後再試一次。');
     }
@@ -585,6 +675,7 @@ $('#open-settings').onclick = showSettings;
 $('#open-about').onclick = showAbout;
 onSettings(() => {
   doc?.editor?.setDark(isDark());
+  if (!doc) getReady(); // 備用的編輯器要照新的設定重新載入
   setTimeout(fit, 400); // 底下那一條要跟著換顏色
 });
 
@@ -640,18 +731,19 @@ home.setUp(actions);
 async function resume() {
   const id = trace.take();
   if (!id) return;
+  used = true; // 有新版也等回到首頁再換
   const item = (await recent.list())?.find((entry) => entry.id === id) ?? await backups.get(id);
   if (item && !doc) await actions.openRecent(item);
 }
 
 /** 裝到主畫面以後第一次打開：先把編輯器都下載好，之後沒有網路也能用。 */
-async function prepare() {
+async function downloadAll() {
   const note = $('#ready');
   try {
-    await engineReady(['word', 'cell', 'slide', 'pdf', 'more'].map(parts), (loaded, total) => {
+    await engineReady(['word', 'cell', 'slide', 'pdf', 'zh', 'lite', 'full', 'more'].map(parts), (loaded, total) => {
       note.hidden = false;
       note.textContent = `正在下載編輯器（${megabytes(loaded)}／${megabytes(total)} MB），下載完沒有網路也能用。`;
-    }, 4);
+    });
     if (!note.hidden) note.textContent = '編輯器下載好了，沒有網路也能用。';
   } catch (error) {
     console.warn(error);
@@ -676,11 +768,12 @@ if (mac) {
 } else if (keeps) {
   keep();
   resume();
-  if (installed) prepare();
+  if (installed) downloadAll();
 } else {
   // 裝成 app 之後，從檔案總管點兩下開啟
   window.launchQueue?.setConsumer(async ({ files: [handle] }) => {
     if (handle) await open({ name: handle.name, data: new Uint8Array(await (await handle.getFile()).arrayBuffer()), source: { handle } });
   });
 }
+getReady();
 window.wenfangDebug = { get doc() { return doc; }, open, requestSave, saveAs, converter };

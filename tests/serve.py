@@ -3,7 +3,6 @@
 import functools, http.server, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8811
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -20,5 +19,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 
 if __name__ == '__main__':
-    print(f'http://127.0.0.1:{PORT}/word/')
-    http.server.ThreadingHTTPServer(('127.0.0.1', PORT), functools.partial(Handler, directory=ROOT)).serve_forever()
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8811
+    print(f'http://127.0.0.1:{port}/word/')
+    http.server.ThreadingHTTPServer(('127.0.0.1', port), functools.partial(Handler, directory=ROOT)).serve_forever()

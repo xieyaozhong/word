@@ -32,6 +32,8 @@ function toUtf8(data, encoding) {
 }
 
 const TEXT = ['txt', 'csv', 'tsv', 'md'];
+const AS_IS = ['pdf', 'xps', 'oxps', 'djvu']; // 編輯器自己會讀，不用轉檔
+const LCID = 1028; // zh-TW，和 editor.js 給編輯器的語言一樣
 
 // 純文字和 csv 沒寫自己的編碼。能確定的就直接開，不確定才讓使用者選。
 function guessText(ext, data) {
@@ -68,12 +70,13 @@ export class DocServer {
    * @param {() => Promise<void>} o.onSave       使用者在編輯器裡按了存檔
    * @param {() => void} [o.onPassword]          設定、更改或移除了密碼（編輯器會先存檔才告訴我們密碼，所以要再存一次）
    * @param {() => { data: Uint8Array, media: object }} o.snapshot  目前的內容，編輯器自己的格式
+   * @param {() => number[]} o.glyphs            文件用到中文字型的哪幾份（tools/engine/parts.py）
    * @param {(data: Uint8Array, media: object) => Promise<Uint8Array>} o.render  把編輯器格式的內容排版成 PDF
    * @param {() => string} o.toHtml              目前的內容，網頁格式
    * @param {(url: string) => Promise<{ data: Uint8Array, type: string }>} o.download  抓網路上的圖片
    */
-  constructor({ key, ext, data, media = {}, converter, version, onSave, onPassword, snapshot, render, toHtml, download }) {
-    Object.assign(this, { key, ext, data, converter, version, onSave, onPassword, snapshot, render, toHtml, download });
+  constructor({ key, ext, data, media = {}, converter, version, onSave, onPassword, snapshot, glyphs, render, toHtml, download }) {
+    Object.assign(this, { key, ext, data, converter, version, onSave, onPassword, snapshot, glyphs, render, toHtml, download });
     this.password = undefined;     // 目前的密碼：開檔時輸入的，或在「保護」裡設定的
     this.files = new Map();        // cache/files/<key>/ 底下的檔案
     this.downloadNames = new Map();
@@ -238,24 +241,37 @@ export class DocServer {
 
   // ------------------------------------------------------------------ 開檔
 
+  /** 編輯器還在載入的時候就先轉檔，等它連上來就能直接給它。純文字和 csv 可能要問編碼，不先轉。 */
+  start() {
+    if (this.ext === 'bin' || TEXT.includes(this.ext) || AS_IS.includes(this.ext)) return;
+    this.early = this.#import({}).catch(() => null); // 出錯的話，編輯器來要的時候再轉一次，由那次回報
+  }
+
+  /** 轉成編輯器自己的格式。 */
+  #import(cmd) {
+    const { ext, data } = this;
+    const text = cmd.codepage == null ? null : toUtf8(data, cmd.codepage);
+    return this.converter.convert({
+      from: `origin.${ext}`, files: { [`origin.${ext}`]: text ?? data }, to: 'Editor.bin',
+      params: {
+        formatTo: FORMAT_CANVAS, noBase64: true, password: cmd.password, lcid: cmd.lcid ?? LCID, // 剛載入的編輯器有時還沒設定好語言就來要了
+        codepage: text ? UTF8 : cmd.codepage, delimiter: cmd.delimiter, delimiterChar: cmd.delimiterChar,
+      },
+    });
+  }
+
   async #open(cmd) {
     const { ext, data } = this;
     if (cmd.c === 'open' && cmd.codepage == null) Object.assign(cmd, guessText(ext, data));
     try {
       if (ext === 'bin') {
         this.files.set('Editor.bin', data);
-      } else if (['pdf', 'xps', 'oxps', 'djvu'].includes(ext)) {
+      } else if (AS_IS.includes(ext)) {
         this.files.set(`origin.${ext}`, data); // 編輯器自己會讀
         this.password = cmd.password ?? this.password;
       } else {
-        const text = cmd.codepage == null ? null : toUtf8(data, cmd.codepage);
-        const result = await this.converter.convert({
-          from: `origin.${ext}`, files: { [`origin.${ext}`]: text ?? data }, to: 'Editor.bin',
-          params: {
-            formatTo: FORMAT_CANVAS, noBase64: true, password: cmd.password, lcid: cmd.lcid,
-            codepage: text ? UTF8 : cmd.codepage, delimiter: cmd.delimiter, delimiterChar: cmd.delimiterChar,
-          },
-        });
+        const early = cmd.c === 'open' && !cmd.password && (cmd.lcid ?? LCID) === LCID && await this.early;
+        const result = early || await this.#import(cmd);
         if (cmd.password) this.password = cmd.password;
         for (const [path, bytes] of Object.entries(result)) this.files.set(path, bytes);
       }
@@ -368,7 +384,7 @@ export class DocServer {
       // 一般匯出 PDF，編輯器會交出排好版的頁面；合併列印交出的是還沒排版的文件，轉換器不會排版
       const raw = ext === 'pdf' && /^(DOCY|XLSY|PPTY);/.test(String.fromCharCode(...files[from].subarray(0, 5)));
       const result = raw ? { 'output.pdf': await this.render(files[from], this.media) }
-        : await this.converter.convert({ from, files, to: `output.${ext}`, params, fonts: ext === 'pdf' });
+        : await this.converter.convert({ from, files, to: `output.${ext}`, params, fonts: ext === 'pdf' ? this.glyphs() : undefined });
 
       this.#finish(cmd, key, ext, result);
     } catch (error) {
@@ -396,7 +412,7 @@ export class DocServer {
   async #toImages(cmd, data) {
     const pages = await this.render(data, this.media);
     return this.converter.convert({
-      from: 'pages.pdf', files: { 'pages.pdf': pages }, to: 'output.zip', fonts: true,
+      from: 'pages.pdf', files: { 'pages.pdf': pages }, to: 'output.zip', fonts: this.glyphs(),
       params: { formatTo: FORMAT_IMAGES, thumbnail: { ...cmd.thumbnail, first: false, zip: true } },
     });
   }

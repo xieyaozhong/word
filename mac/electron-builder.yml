@@ -14,7 +14,7 @@ files:
 extraResources:
   - from: ..
     to: web
-    filter: [index.html, manifest.webmanifest, sw.js, sw-engine.js, LICENSE, NOTICE.md, 'app/**', 'engine/**', 'icons/**', 'templates/**']
+    filter: [index.html, manifest.webmanifest, sw.js, sw-engine.js, LICENSE, NOTICE.md, 'app/**', 'engine/**', '!engine/**/*.br', 'icons/**', 'templates/**'] # .br 是給 Safari 下載的
   - from: icons
     to: .
     filter: [word.icns, cell.icns, slide.icns, pdf.icns]

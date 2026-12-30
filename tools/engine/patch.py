@@ -10,6 +10,7 @@
 5. 字型清單顯示中文名稱。
 6. 觸控的簡報編輯器：選了字就跳出選單。
 7. 合併列印：段落樣式裡的項目符號也要一起複製，不然文件裡用了「清單項目符號」樣式就會出錯。
+8. 中文字型先載常用字，文件用到其他字時再補（parts.py、editor.js）。
 """
 import glob, os, re, shutil, sys
 
@@ -48,6 +49,37 @@ text, found = re.subn(r'(!(\w+)\.(\w+)\(\)&&0<(\w+)&&\(\w+=AscCommon\.\w+\.\w+\)
                       r'1E-4<Math\.abs\(\4\.\5\.(\w+)-\4\.\6\.\7\)&&1E-4<Math\.abs\(\4\.\5\.(\w+)\)&&1E-4<Math\.abs\(\4\.\6\.\8\)&&', r'\1\2.\3()&&', text)
 assert found == 1, found
 open(path, 'w', encoding='utf-8').write(text)
+
+# 中文字型分成好幾份：編輯器檢查每個字有沒有字型的時候，順便看它在哪一份；要的部分到齊了才算載好
+for app in ('word', 'cell', 'slide', 'visio'):
+    path = f'{ENGINE}/sdkjs/{app}/sdk-all.js'
+    text = open(path, encoding='utf-8').read()
+    # CFontByCharacter.getFontBySymbol、getFontsByString：字型的種類多一種，或要的部分多一份，都要去載
+    text, one = re.subn(r'(\w+:function\((\w)\)\{if\(!this\.\w+\|\|\w===\2\|\|0==\2\)return"";)(?=if\(this\.\w+&&this\.\w+\.\w+<=\2&&.{0,400}?this\.(\w+)\+\+,\w\.onLogPickFont\))',
+                        r'\1wenfangFonts.see(\2)&&this.\3++;', text, flags=re.S)
+    text, two = re.subn(r'(for\((\w)=\2\.\w+\(\);\2\.check\(\);\2\.next\(\)\)\{var (\w)=\2\.value\(\);)(?=this\.\w+&&this\.\w+\.\w+<=\3&&\3<=this\.\w+\.\w+\|\|this\.\w+\(\3\)\}return this\.(\w+)!=\w\})',
+                        r'\1wenfangFonts.see(\3)&&this.\4++;', text)
+    # CFontFileLoader.CheckLoaded（第一個；後面那個是文件內嵌的字型）
+    text, three = re.subn(r'(NATIVE_EDITOR_ENJINE;(\w)\.prototype\.\w+=function\(\)\{return )0===this\.(\w+)(\|\|1===this\.\3\})', r'\g<1>0===this.\3&&!wenfangFonts.waiting(this)\4', text, count=1)
+    assert (one, two, three) == (1, 1, 1), (app, one, two, three)
+    open(path, 'w', encoding='utf-8').write(text)
+# 補好字以後要重畫：主畫面、縮圖、預覽各有自己的字型管理員，畫過的字（包括空白的）都存在裡面，要全部清掉
+for app in ('word', 'cell', 'slide', 'visio'):
+    path = f'{ENGINE}/sdkjs/{app}/sdk-all-min.js'
+    text = open(path, encoding='utf-8').read()
+    text, found = re.subn(r'(?<=;)(\w)=(\w)\.AscFonts\.(\w+);(\w)=0;for\(var (\w)=\1\.length;\4<\5;\4\+\+\)\1\[\4\]\.(\w+)\(\),\1\[\4\]\.\w+\(\)\}\};',
+                          r'\g<0>\2.AscFonts.wenfangClear=function(){\2.AscFonts.\3.forEach(function(one){one.\6()})};', text)
+    assert found == 1, (app, found)
+    open(path, 'w', encoding='utf-8').write(text)
+# 投影片左邊的縮圖：把「全部重畫」（CThumbnailsManager.ClearCacheAttack）取一個固定的名字
+path = f'{ENGINE}/sdkjs/slide/sdk-all.js'
+text = open(path, encoding='utf-8').read()
+text, found = re.subn(r'(\w+)\.prototype\.(\w+)=function\(\)\{for\(var (\w)=this\.(\w+)\.length,(\w)=0;\5<\3;\5\+\+\)this\.\4\[\5\]\.\w+=!0;this\.\w+=!0\};',
+                      r'\g<0>\1.prototype.wenfangRedraw=\1.prototype.\2;', text)
+assert found == 1, found
+open(path, 'w', encoding='utf-8').write(text)
+replace(f'{ENGINE}/sdkjs/common/libfont/engine/fonts.js', 'AscFonts.onLoadModule()})(window,undefined);',
+        'var find=AscFonts.FT_SetCMapForCharCode;AscFonts.FT_SetCMapForCharCode=function(face,code){window.wenfangFonts&&window.wenfangFonts.draw(code);return find(face,code)};\nAscFonts.onLoadModule()})(window,undefined);')
 
 # 編輯器由一百多個小程式檔組成，有些沒寫明需要別的檔先執行，先到先跑偶爾會出錯。
 # 改成同時下載、照要求的順序執行。

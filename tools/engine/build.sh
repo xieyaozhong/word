@@ -5,13 +5,18 @@
 #
 # 沒有給觸控編輯器目錄時，會用 tools/mobile/build.sh 做一份（另外需要 git 和 Node 20 以上）。
 #
+# 組好之後還有三步，少了也能用，只是載入比較慢：
+#   node tools/templates/ready.mjs                                    空白檔案和範本先轉成編輯器的格式
+#   python3 tests/serve.py & python3 tools/engine/warm.py http://127.0.0.1:8811/word/     列出開檔要先下載哪些檔
+#   python3 tools/engine/brotli.py                                    給 Safari 用的，下載小兩成多
+#
 # 需要：Linux x86_64、curl、dpkg-deb、gzip、python3（fonttools、opencc-python-reimplemented），
 # 以及 Noto CJK 與全字庫字型（Ubuntu：fonts-noto-cjk、fonts-cns11643-kai）。
 # 只有升級引擎時才要跑；平常改 app 不需要。
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 source tools/engine/versions.env
-X2T=${1:?用法：tools/engine/build.sh <放 x2t.js 和 x2t.wasm.gz 的目錄>}
+X2T=${1:?用法：tools/engine/build.sh <放 x2t.js、x2t.wasm.gz、x2t-lite.wasm.gz 的目錄（tools/x2t/lite/make.mjs 的輸出）>}
 CACHE=${CACHE:-$HOME/.cache/wenfang}
 ID="$ONLYOFFICE_VERSION-$ENGINE_REV"
 OUT="engine/$ID"
@@ -36,8 +41,10 @@ fi
 FONTS="$CACHE/fonts-$ID"
 if [ ! -f "$FONTS/AllFonts.js" ]; then
   log "字型"
-  mkdir -p "$FONTS"
-  python3 tools/engine/fonts.py "$DS" "$FONTS" "${FONT_SOURCE:-/usr/share/fonts}"
+  rm -rf "$FONTS.part" && mkdir -p "$FONTS.part"
+  python3 tools/engine/fonts.py "$DS" "$FONTS.part" "${FONT_SOURCE:-/usr/share/fonts}"
+  python3 tools/engine/parts.py "$FONTS.part/fonts" "$FONTS.part/AllFonts.js"
+  mv "$FONTS.part" "$FONTS"
 fi
 
 MOBILE=${2:-$CACHE/mobile-$ID}
@@ -88,8 +95,7 @@ python3 tools/engine/patch.py "$OUT" tools/engine
 
 log "檔案轉換器"
 mkdir -p "$OUT/x2t"
-cp "$X2T/x2t.js" "$OUT/x2t/"
-cp "$X2T/x2t.wasm.gz" "$OUT/x2t/"
+cp "$X2T/x2t.js" "$X2T/x2t.wasm.gz" "$X2T/x2t-lite.wasm.gz" "$OUT/x2t/"
 
 log "授權文件"
 cp "$DS/LICENSE.txt" "$DS/3rd-Party.txt" "$OUT/"
