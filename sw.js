@@ -131,7 +131,7 @@ async function renewNow() {
   const old = await newestShell();
   const files = await Promise.all(SHELL_FILES.map(async (path) => {
     const url = new URL(path, SCOPE).href;
-    const response = await fetch(url, { cache: 'no-cache' });
+    const response = await insist(url, true, { cache: 'no-cache' });
     if (!response.ok) throw new Error(`HTTP ${response.status} ${path}`);
     const same = old && equal(await response.clone().arrayBuffer(), await (await old.match(url))?.arrayBuffer());
     return { url, response, same };
@@ -213,17 +213,22 @@ async function engineFile(event, url, id, file) {
   return response.ok ? unpack(response, 'gzip', file) : response;
 }
 
-/** 網路偶爾會斷一下：隔一會兒再試，不然編輯器少一個檔就開不起來。whole：整個下載好才算數。 */
+/** 網路偶爾會斷一下，同時要很多檔案時網站也偶爾會說忙不過來（503）：隔一會兒再試，不然編輯器少一個檔就開不起來。whole：整個下載好才算數。 */
 async function insist(address, whole, options) {
   for (let tries = 1; ; tries += 1) {
+    let wait = 250 * tries;
     try {
       const response = await fetch(address, options);
-      if (whole) await response.clone().arrayBuffer();
-      return response;
+      const busy = response.status === 429 || response.status >= 500;
+      if (!busy || tries === 4) {
+        if (whole) await response.clone().arrayBuffer();
+        return response;
+      }
+      wait *= 2;
     } catch (error) {
       if (tries === 4 || !navigator.onLine) throw error;
-      await new Promise((resolve) => setTimeout(resolve, 250 * tries));
     }
+    await new Promise((resolve) => setTimeout(resolve, wait));
   }
 }
 

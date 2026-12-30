@@ -13,16 +13,18 @@ const LOCAL = location.protocol === 'app:'; // Mac app：引擎就在 app 裡
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** 網路偶爾會斷一下：隔一會兒再試，真的連不上才放棄（error.offline）。 */
+/** 網路偶爾會斷一下，網站也偶爾會說忙不過來（503）：隔一會兒再試。連不上才放棄的話是 error.offline。 */
 export async function insist(work) {
   for (let tries = 1; ; tries += 1) {
     try {
-      return await work();
+      const result = await work();
+      const busy = result instanceof Response && (result.status === 429 || result.status >= 500);
+      if (!busy || tries === 5) return result;
     } catch (error) {
       if (!(error instanceof TypeError)) throw error; // 不是網路的問題
       if (tries === 5 || !navigator.onLine) throw Object.assign(error, { offline: true });
-      await pause(300 * tries);
     }
+    await pause(300 * tries);
   }
 }
 
@@ -289,13 +291,16 @@ function launch(DocsAPI, holder, look) {
   });
   frame.element = holder.querySelector('iframe');
   frame.broken = new Promise((resolve) => { // 有程式檔載不到（tools/engine/editor.js）
-    addEventListener('message', function hear({ data, source }) {
-      if (data !== 'wenfang-broken' || source !== frame.element?.contentWindow) return;
-      removeEventListener('message', hear);
-      resolve();
-    });
+    frame.hear = ({ data, source }) => data === 'wenfang-broken' && source === frame.element?.contentWindow && resolve();
+    addEventListener('message', frame.hear);
   });
   return frame;
+}
+
+/** 拿掉一個編輯器，它用的記憶體才放得掉。 */
+function remove(frame) {
+  removeEventListener('message', frame.hear);
+  frame.api.destroyEditor();
 }
 
 const permissions = (view) => ({ edit: !view, review: !view, comment: !view, fillForms: !view, download: true, print: true, copy: true, protect: true, chat: false });
@@ -331,8 +336,9 @@ const fontsOf = {
 
 /** 不要備用的編輯器了。 */
 export function discard() {
-  spare?.api.destroyEditor();
-  spare?.holder.replaceChildren();
+  if (!spare) return;
+  remove(spare);
+  spare.holder.replaceChildren();
   spare = null;
 }
 
@@ -407,6 +413,7 @@ export class Editor {
       const look = lookOf(this.kind, settings, { view, isForm: this.kind === 'pdf' ? isPdfForm(file.data) : undefined, type: TYPE[this.kind] ?? ext });
       const frame = takeSpare(holder, look) ?? launch(DocsAPI, holder, look);
       this.touch = look.touch;
+      this.launched = frame;
       this.api = frame.api;
       this.frame = frame.element;
       frame.broken.then(() => this.ready || reject(Object.assign(new Error('編輯器載入不完整'), { broken: true, offline: !navigator.onLine })));
@@ -721,9 +728,8 @@ export class Editor {
     try { // 正在打字的輸入欄直接拿掉的話，iPad 的鍵盤會一直留在畫面上
       this.unfocus();
     } catch { /* 已經不在了 */ }
-    this.api?.destroyEditor();
-    this.api = null;
-    this.frame = null;
+    if (this.launched) remove(this.launched);
+    this.launched = this.api = this.frame = null;
     this.server?.close();
   }
 }

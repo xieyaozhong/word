@@ -2,7 +2,7 @@
 """用 WebKit（Safari 的核心）假裝成 iPhone 和 iPad，把網頁版從頭用一遍。
 
   pip install playwright && playwright install --with-deps webkit
-  python3 tests/phone.py <放畫面的目錄> [只跑哪幾項：phone tablet fonts ahead update offline]
+  python3 tests/phone.py <放畫面的目錄> [只跑哪幾項：phone tablet fonts ahead busy update offline]
 """
 import asyncio, base64, functools, http.server, io, os, re, sys, threading, time, zipfile
 from playwright.async_api import async_playwright
@@ -30,12 +30,19 @@ SHARE = '''
 
 
 class Site(serve.Handler):
-    """測試用的網站。down：斷線；newer：假裝出了新版，引擎的編號多一個 x。"""
+    """測試用的網站。down：斷線；busy：忙不過來，每個檔案第一次要都說 503；newer：假裝出了新版，引擎的編號多一個 x。"""
     down = newer = False
+    busy = None
 
     def do_GET(self):
         if Site.down:
             self.close_connection = True
+            return
+        if Site.busy is not None and self.path != '/word/' and self.path not in Site.busy:
+            Site.busy.add(self.path)
+            self.send_response(503)
+            self.send_header('Content-Length', '0')
+            self.end_headers()
             return
         if Site.newer:
             self.path = self.path.replace(f'/engine/{ENGINE}x/', f'/engine/{ENGINE}/')
@@ -65,7 +72,7 @@ class Phone:
         await self.context.add_init_script(SHARE)
         self.page = await self.context.new_page()
         self.page.on('pageerror', lambda error: check(f'{self.name}：網頁錯誤', False, str(error)[:300]))
-        self.page.on('console', lambda message: print('   [console]', message.text[:300]) if message.type == 'error' and 'warm.json' not in message.text else None)
+        self.page.on('console', lambda message: print('   [console]', message.text[:300]) if message.type == 'error' and 'warm.json' not in message.text and Site.busy is None else None)
         await self.page.goto(SITE)
         await self.page.wait_for_timeout(1000)
         return self
@@ -300,6 +307,24 @@ async def ahead(browser, device):
         print(f'   下載了 {kinds[0]} 個 .br、{kinds[1]} 個 .gz')
 
 
+async def busy(browser, device):
+    """網站忙不過來，每個檔案第一次要都被退回。"""
+    Site.busy = set()
+    try:
+        async with Phone(browser, '忙不過來', **device) as p:
+            await p.page.wait_for_function('Boolean(window.wenfangDebug)', timeout=30000)
+            start = time.time()
+            await p.press('[data-new=word]')
+            await p.ready()
+            await p.tap(200, 300)
+            await p.type('忙線')
+            await p.shot('文件')
+            file = await p.share('Word 文件')
+            check('網站忙不過來也開得了', bool(file) and inside(file[1], '忙線', 'word/document.xml'), f'{time.time() - start:.1f} 秒，被退回 {len(Site.busy)} 次')
+    finally:
+        Site.busy = None
+
+
 async def update(browser, device):
     """網站出了新版。"""
     version = "import('./app/engine-id.js').then(({ ENGINE_ID }) => ENGINE_ID)"
@@ -369,7 +394,7 @@ async def main():
     async with async_playwright() as playwright:
         browser = await playwright.webkit.launch()
         print('WebKit', browser.version)
-        for run, device in ((phone, 'iPhone 15'), (tablet, 'iPad (gen 7)'), (fonts, 'iPhone 15'), (ahead, 'iPhone 15'), (update, 'iPhone 15'), (offline, 'iPhone 15')):
+        for run, device in ((phone, 'iPhone 15'), (tablet, 'iPad (gen 7)'), (fonts, 'iPhone 15'), (ahead, 'iPhone 15'), (busy, 'iPhone 15'), (update, 'iPhone 15'), (offline, 'iPhone 15')):
             if len(sys.argv) > 2 and run.__name__ not in sys.argv[2:]:
                 continue
             try:
