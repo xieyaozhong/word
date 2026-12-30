@@ -1,0 +1,161 @@
+WebKit 27.2
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+通過 首頁有安裝說明 
+通過 用手指操作的畫面 
+通過 分享 docx 未命名文件.docx
+通過 做成 PDF ('未命名文件.pdf', 5818)
+通過 自動留在文房裡 ['未命名文件.docx', '已存檔', '']
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+通過 接著上次的內容 ['未命名文件.docx', '已存檔', '']
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+通過 首頁列出檔案 ['未命名文件.docx']
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   儲存格 ['IFRAME', 'area_id', True]
+通過 分享 xlsx budget.xlsx
+通過 試算表做成 PDF 
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+通過 打到一半的儲存格有留下來 
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+通過 準備太久會請使用者再點一次 
+通過 分享 pptx 
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+通過 平板用完整的工具列 
+通過 剛開檔不跳出鍵盤 
+通過 點一下就能打字 
+通過 平板分享 docx ['minutes.docx', '已存檔', '']
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+通過 換成手指操作的畫面 ['minutes.docx', '已存檔', '修改會自動存在文房裡。要存到「檔案」或傳給別人，按「分享」。']
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+通過 看得到「颱風」 2682
+通過 看得到「堃喆」 2214
+通過 看得到「龘」 1887
+通過 打的字都在 
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+通過 看不到先載入的編輯器 
+通過 用先載入的那一個 第一次 3.1 秒，之後 1.5 秒
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+通過 別種檔案也開得了 
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 39576)
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 39560)
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/http/server.py", line 732, in __init__
+    super().__init__(*args, **kwargs)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/http/server.py", line 498, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/http/server.py", line 464, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.14/socket.py", line 725, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/http/server.py", line 732, in __init__
+    super().__init__(*args, **kwargs)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/http/server.py", line 498, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/http/server.py", line 464, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.14/socket.py", line 725, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+   下載了 0 個 .br、51 個 .gz
+通過 網站忙不過來也開得了 13.8 秒，被退回 112 次
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+通過 換版時開著的文件照常用 10.0.0-4
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+通過 回首頁就換成新版 
+通過 新版先下載好才換 72
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+通過 舊版刪掉了 ['engine-10.0.0-4x', 'app-1798648032446']
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+   [console] Viewport argument key "minimal-ui" not recognized and ignored.
+   [console] Viewport argument key "interactive-widget" not recognized and ignored.
+通過 裝好以後，沒有網路也能用 未命名試算表.xlsx
