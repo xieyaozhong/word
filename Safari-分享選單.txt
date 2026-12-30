@@ -1,0 +1,321 @@
+Attributes: Application, 0x103e3f170, pid: 5160, label: 'Safari'
+Element subtree:
+ →Application, 0x103e3f170, pid: 5160, label: 'Safari'
+    Window (Main), 0x103e2db00, {{0.0, 0.0}, {1024.0, 1366.0}}
+      Other, 0x103e43ae0, {{0.0, 0.0}, {1024.0, 1366.0}}
+      Other, 0x103e43c00, {{0.0, 0.0}, {1024.0, 1366.0}}
+        Other, 0x103e42a00, {{0.0, 0.0}, {1024.0, 1366.0}}
+          Other, 0x103e39980, {{0.0, 0.0}, {1024.0, 1366.0}}
+            Other, 0x103e43d20, {{0.0, 0.0}, {1024.0, 1366.0}}
+              Other, 0x103e43e40, {{0.0, 0.0}, {1024.0, 1366.0}}
+                Other, 0x103e43f60, {{0.0, 0.0}, {1024.0, 1366.0}}
+                  Other, 0x103e44080, {{0.0, 0.0}, {1024.0, 1366.0}}
+                    Other, 0x103e441a0, {{0.0, 0.0}, {1024.0, 1366.0}}
+                      Other, 0x103e442c0, {{0.0, 0.0}, {1024.0, 1366.0}}
+                        Other, 0x103e443e0, {{0.0, 0.0}, {1024.0, 1366.0}}, identifier: 'SafariWindow?View=Regular&BarsKeptMinimized=false&UUID=FAFBB0B5-CC03-45BE-B30A-02F1360F2E10&UsingLoweredBar=false&IsSecure=false&IsTabBarAvailable=true'
+                          Other, 0x103e44500, {{0.0, 0.0}, {1024.0, 1366.0}}
+                            Other, 0x103e44620, {{0.0, 0.0}, {1024.0, 1366.0}}
+                              Other, 0x103e44740, {{0.0, 32.0}, {1024.0, 54.0}}, identifier: 'Toolbar'
+                                Other, 0x103e44860, {{0.0, 0.0}, {1024.0, 86.0}}
+                                Other, 0x103e44980, {{0.0, 32.0}, {1024.0, 54.0}}
+                                  Other, 0x103e44aa0, {{0.0, 32.0}, {1024.0, 54.0}}
+                                    Other, 0x103e44bc0, {{0.0, 32.0}, {1024.0, 54.0}}
+                                      Other, 0x103e44ce0, {{0.0, 32.0}, {1024.0, 54.0}}
+                                        Other, 0x103e44e00, {{0.0, 32.0}, {1024.0, 54.0}}
+                                          Other, 0x103e44f20, {{0.0, 32.0}, {1024.0, 54.0}}
+                                            Other, 0x103e45040, {{0.0, 32.0}, {1024.0, 64.0}}
+                                        Other, 0x103e45160, {{0.0, 32.0}, {1024.0, 54.0}}
+                                          Other, 0x103e45280, {{0.0, 32.0}, {1024.0, 64.0}}
+                                  Other, 0x103e453a0, {{10.0, 32.0}, {100.0, 44.0}}
+                                    Button, 0x103e454c0, {{10.0, 32.0}, {44.0, 44.0}}, identifier: 'SidebarButton', label: '顯示側邊欄'
+                                      Other, 0x103e455e0, {{10.0, 32.0}, {44.0, 44.0}}
+                                        Other, 0x103e45700, {{10.0, 32.0}, {44.0, 44.0}}
+                                          Image, 0x103e45820, {{10.0, 30.0}, {44.0, 48.0}}, identifier: 'sidebar.leading', label: '切換側邊欄'
+                                      StaticText, 0x103e45940, {{10.0, 32.0}, {0.0, 0.0}}
+                                    Other, 0x103e45a60, {{66.0, 32.0}, {44.0, 44.0}}
+                                      Other, 0x103e45b80, {{66.0, 32.0}, {44.0, 44.0}}
+                                        Button, 0x103e45ca0, {{66.0, 32.0}, {44.0, 44.0}}, identifier: 'BackButton', label: '上一頁', Disabled
+                                          Other, 0x103e45dc0, {{66.0, 32.0}, {44.0, 44.0}}
+                                            Image, 0x103e45ee0, {{66.0, 30.5}, {44.0, 47.0}}, identifier: 'chevron.backward', label: '返回'
+                                          StaticText, 0x103e46000, {{66.0, 32.0}, {0.0, 0.0}}
+                                  Other, 0x103e46120, {{122.0, 32.0}, {748.0, 44.0}}
+                                    ScrollView, 0x103e46240, {{122.0, 32.0}, {748.0, 44.0}}
+                                      Other, 0x103e46360, {{122.0, 32.0}, {748.0, 44.0}}
+                                      Button, 0x103e46480, {{327.5, 32.0}, {368.5, 44.0}}, identifier: 'SearchFieldItemView?isActive=true&UUID=810987E5-DD65-43F2-BF2F-C93205E4300A&isPinned=false&isDistractionControlOverlayUp=false', label: '網址', value: ‎localhost, Selected
+                                        Image, 0x103e465a0, {{511.5, 54.0}, {0.0, 0.0}}
+                                        Other, 0x103e466c0, {{327.5, 32.0}, {368.5, 44.0}}
+                                          Other, 0x103e467e0, {{327.5, 32.0}, {368.5, 44.0}}
+                                            TextField, 0x103e46900, {{327.5, 32.0}, {368.5, 44.0}}, identifier: 'TabBarItemTitleContainer', label: '網址', value: ‎localhost
+                                            Button, 0x103e46a20, {{331.5, 36.0}, {38.5, 36.0}}, identifier: 'PageFormatMenuButton', label: '頁面選單'
+                                            Button, 0x103e46b40, {{657.0, 32.0}, {30.0, 44.0}}, identifier: 'ReloadButton', label: '重新載入網頁'
+                                        StaticText, 0x103e46c60, {{327.5, 32.0}, {0.0, 0.0}}
+                                  Other, 0x103e46d80, {{882.0, 32.0}, {132.0, 44.0}}
+                                    Other, 0x103e46ea0, {{882.0, 32.0}, {132.0, 44.0}}
+                                      Other, 0x103e46fc0, {{882.0, 32.0}, {132.0, 44.0}}
+                                        Button, 0x103e470e0, {{882.0, 32.0}, {44.0, 44.0}}, identifier: 'ShareButton', label: '分享'
+                                          Other, 0x103e47200, {{882.0, 32.0}, {44.0, 44.0}}
+                                            Image, 0x103e47320, {{882.0, 25.0}, {44.0, 54.0}}, identifier: 'square.and.arrow.up', label: '分享'
+                                          StaticText, 0x103e47440, {{882.0, 32.0}, {0.0, 0.0}}
+                                        Button, 0x103e47560, {{926.0, 32.0}, {44.0, 44.0}}, identifier: 'NewTabButton', label: '新增標籤頁'
+                                          Other, 0x103e47680, {{926.0, 32.0}, {44.0, 44.0}}
+                                            Image, 0x103e477a0, {{926.0, 31.0}, {44.0, 46.0}}, identifier: 'plus', label: '加號'
+                                          StaticText, 0x103e478c0, {{926.0, 32.0}, {0.0, 0.0}}
+                                        Button, 0x103e479e0, {{970.0, 32.0}, {44.0, 44.0}}, identifier: 'TabOverviewButton', label: '標籤頁'
+                                          Other, 0x103e47b00, {{970.0, 32.0}, {44.0, 44.0}}
+                                            Image, 0x103e47c20, {{970.0, 28.5}, {44.0, 51.0}}, identifier: 'square.on.square', label: '標籤頁'
+                                          StaticText, 0x103e47d40, {{970.0, 32.0}, {0.0, 0.0}}
+                              ScrollView, 0x103e47e60, {{0.0, 0.0}, {1024.0, 1366.0}}
+                                Other, 0x103e47f80, {{0.0, 0.0}, {1024.0, 1366.0}}, identifier: 'TabDocument?IsLoadedUsingDesktopUserAgent=true&InReaderMode=false&UUID=810987E5-DD65-43F2-BF2F-C93205E4300A&IsPrivate=false&IsPageLoaded=true&WebViewProcessID=5173'
+                                  WebView, 0x103e480a0, {{0.0, 0.0}, {1024.0, 1366.0}}, identifier: 'WebView'
+                                    WebView, 0x103e481c0, {{0.0, 0.0}, {1024.0, 1366.0}}
+                                      Other, 0x103e482e0, {{0.0, 0.0}, {1024.0, 1366.0}}
+                                      WebView, 0x103e48400, {{0.0, 0.0}, {1024.0, 1366.0}}, Focused
+                                        Other, 0x103e48520, {{0.0, 0.0}, {1024.0, 1366.0}}
+                                          Other, 0x103e48640, {{0.0, 0.0}, {1024.0, 1366.0}}
+                                            Other, 0x103e48760, {{0.0, 86.0}, {1024.0, 1366.0}}
+                                              Other, 0x103e48880, {{0.0, 86.0}, {1024.0, 1280.0}}, label: '文房', Focused
+                                                Other, 0x103e489a0, {{24.0, 86.0}, {976.0, 72.0}}, label: '橫幅', Focused
+                                                  Other, 0x103e48ac0, {{24.0, 105.0}, {71.0, 34.0}}, label: '文房', value: 1, Focused
+                                                    Image, 0x103e48be0, {{24.0, 105.0}, {71.0, 34.0}}, label: '文房', value: 1, Focused
+                                                  Other, 0x103e48d00, {{946.0, 103.0}, {55.0, 38.0}}, label: '導覽', Focused
+                                                    Button, 0x103e48e20, {{946.0, 103.0}, {55.0, 38.0}}, label: '設定', Focused
+                                                Other, 0x103e48f40, {{24.0, 158.0}, {976.0, 959.0}}, label: '主要', Focused
+                                                  Other, 0x103e49060, {{24.0, 158.0}, {976.0, 67.0}}, label: '互補', Focused
+                                                    StaticText, 0x103e49180, {{42.0, 171.0}, {95.0, 19.0}}, label: '裝到這台 iPad', value: 裝到這台 iPad, Focused
+                                                    StaticText, 0x103e492a0, {{42.0, 193.0}, {379.0, 18.0}}, label: '從主畫面打開，沒有網路也能用，檔案也不會被 Safari 清掉。', value: 從主畫面打開，沒有網路也能用，檔案也..., Focused
+                                                    Button, 0x103e493c0, {{912.0, 174.0}, {74.0, 35.0}}, label: '怎麼裝', Focused
+                                                  Other, 0x103e494e0, {{24.0, 241.0}, {976.0, 322.0}}, label: '開啟或新增, 片段', Focused
+                                                    Button, 0x103e49600, {{64.0, 279.0}, {281.0, 216.0}}, label: '開啟檔案 Word、Excel、PowerPoint、PDF', Focused
+                                                    Button, 0x103e49720, {{368.0, 279.0}, {152.0, 216.0}}, label: '新文件 .docx', Focused
+                                                    Button, 0x103e49840, {{543.0, 279.0}, {152.0, 216.0}}, label: '新試算表 .xlsx', Focused
+                                                    Button, 0x103e49960, {{718.0, 279.0}, {242.0, 216.0}}, label: '新簡報 .pptx', Focused
+                                                    Other, 0x103e49a80, {{64.0, 521.0}, {896.0, 22.0}}, Focused
+                                                      StaticText, 0x103e49ba0, {{64.0, 523.0}, {237.0, 18.0}}, label: '檔案只在這台裝置裡處理，不會上傳。', value: 檔案只在這台裝置裡處理，不會上傳。, Focused
+                                                  Other, 0x103e49cc0, {{24.0, 603.0}, {976.0, 25.0}}, label: '我的檔案', value: 2, Focused
+                                                    StaticText, 0x103e49de0, {{24.0, 604.0}, {72.0, 23.0}}, label: '我的檔案', value: 我的檔案, Focused
+                                                  Other, 0x103e49f00, {{24.0, 634.0}, {976.0, 24.0}}, Focused
+                                                    StaticText, 0x103e4a020, {{24.0, 636.0}, {328.0, 19.0}}, label: '打開或新增的檔案會留在這裡，下次可以接著做。', value: 打開或新增的檔案會留在這裡，下次可以..., Focused
+                                                  Other, 0x103e4a140, {{24.0, 698.0}, {976.0, 25.0}}, label: '範本', value: 2, Focused
+                                                    StaticText, 0x103e4a260, {{24.0, 699.0}, {36.0, 23.0}}, label: '範本', value: 範本, Focused
+                                                  Other, 0x103e4a380, {{24.0, 737.0}, {976.0, 380.0}}, Focused
+                                                    Other, 0x103e4a4a0, {{24.0, 737.0}, {118.0, 178.0}}, Focused
+                                                      Button, 0x103e4a5c0, {{24.0, 737.0}, {118.0, 178.0}}, label: '會議紀錄', Focused
+                                                    Other, 0x103e4a6e0, {{166.0, 737.0}, {118.0, 178.0}}, Focused
+                                                      Button, 0x103e4a800, {{166.0, 737.0}, {118.0, 178.0}}, label: '簽呈', Focused
+                                                    Other, 0x103e4a920, {{308.0, 737.0}, {118.0, 178.0}}, Focused
+                                                      Button, 0x103e4aa40, {{308.0, 737.0}, {118.0, 178.0}}, label: '履歷表', Focused
+                                                    Other, 0x103e4ab60, {{450.0, 737.0}, {118.0, 178.0}}, Focused
+                                                      Button, 0x103e4ac80, {{450.0, 737.0}, {118.0, 178.0}}, label: '報價單', Focused
+                                                    Other, 0x103e4ada0, {{592.0, 737.0}, {210.0, 178.0}}, Focused
+                                                      Button, 0x103e4aec0, {{592.0, 737.0}, {210.0, 178.0}}, label: '每月收支', Focused
+                                                    Other, 0x103e4afe0, {{24.0, 939.0}, {224.0, 178.0}}, Focused
+                                                      Button, 0x103e4b100, {{24.0, 939.0}, {224.0, 178.0}}, label: '提案簡報', Focused
+                                                Other, 0x103e4b220, {{24.0, 1173.0}, {976.0, 47.0}}, label: '內容資訊', Focused
+                                                  Other, 0x103e4b340, {{24.0, 1194.0}, {412.0, 22.0}}, Focused
+                                                    StaticText, 0x103e4b460, {{24.0, 1196.0}, {412.0, 18.0}}, label: '編輯器由 ONLYOFFICE 修改而成，原作是 Ascensio System SIA。', value: 編輯器由 ONLYOFFICE 修改..., Focused
+                                                  Other, 0x103e4b580, {{853.0, 1190.0}, {148.0, 30.0}}, Focused
+                                                    Button, 0x103e4b6a0, {{869.0, 1190.0}, {70.0, 30.0}}, label: '關於與授權', Focused
+                                                    Link, 0x103e4b7c0, {{958.0, 1196.0}, {42.0, 18.0}}, label: '原始碼', Focused
+                                                      StaticText, 0x103e4b8e0, {{958.0, 1196.0}, {42.0, 18.0}}, label: '原始碼', value: 原始碼, Focused
+                                                Other, 0x103e4ba00, {{0.0, 86.0}, {1024.0, 10.0}}, label: '應用程式狀態', Focused
+                                      Other, 0x103e4bb20, {{0.0, 0.0}, {1024.0, 1366.0}}
+                                        Other, 0x103e4bc40, {{0.0, 0.0}, {1024.0, 86.0}}
+                                          Other, 0x103e4bd60, {{0.0, 0.0}, {1024.0, 86.0}}
+                                          Other, 0x103e4be80, {{0.0, 0.0}, {1024.0, 86.0}}
+                                            Other, 0x103e4bfa0, {{0.0, 0.0}, {1024.0, 86.0}}
+                                      Other, 0x103e4c0c0, {{991.0, 86.0}, {30.0, 1248.0}}, label: '垂直捲軸, 1頁', value: 0%
+                                        Other, 0x103e4c1e0, {{1018.0, 89.0}, {3.0, 1242.0}}
+                                      Other, 0x103e4c300, {{32.0, 1333.0}, {960.0, 30.0}}, label: '水平捲軸, 1頁', value: 0%
+                                        Other, 0x103e4c420, {{35.0, 1360.0}, {954.0, 3.0}}
+                                      Other, 0x103e4c540, {{991.0, 86.0}, {30.0, 1248.0}}, label: '垂直捲軸, 1頁', value: 0%
+                                        Other, 0x103e4c660, {{1018.0, 89.0}, {3.0, 1242.0}}
+                                      Other, 0x103e4c780, {{32.0, 1333.0}, {960.0, 30.0}}, label: '水平捲軸, 1頁', value: 0%
+                                        Other, 0x103e4c8a0, {{35.0, 1360.0}, {954.0, 3.0}}
+                                Other, 0x103e4c9c0, {{32.0, 1333.0}, {960.0, 30.0}}, label: '水平捲軸, 1頁', value: 0%
+                                  Other, 0x103e4cae0, {{35.0, 1360.0}, {954.0, 3.0}}
+                                Other, 0x103e4cc00, {{32.0, 1333.0}, {960.0, 30.0}}, label: '水平捲軸, 1頁', value: 0%
+                                  Other, 0x103e4cd20, {{35.0, 1360.0}, {954.0, 3.0}}
+                    Other, 0x103e4ce40, {{0.0, 0.0}, {1024.0, 1366.0}}
+                      Other, 0x103e4cf60, {{0.0, 0.0}, {1024.0, 1366.0}}
+              Other, 0x103e4d080, {{0.0, 0.0}, {1024.0, 1366.0}}
+                Other, 0x103e4d1a0, {{0.0, 0.0}, {1024.0, 1366.0}}
+      Other, 0x103e4d2c0, {{0.0, 0.0}, {1024.0, 1366.0}}
+        Other, 0x103e4d3e0, {{0.0, 0.0}, {1024.0, 1366.0}}, identifier: 'PopoverDismissRegion', label: '關閉彈出式視窗'
+        Popover, 0x103e4d500, {{630.0, 76.0}, {375.0, 805.0}}
+          Image, 0x103e4d620, {{480.0, -61.0}, {675.0, 1092.0}}
+          Other, 0x103e4d740, {{630.0, 76.0}, {375.0, 805.0}}
+            Other, 0x103e4d860, {{630.0, 76.0}, {375.0, 805.0}}
+              Other, 0x103e4d980, {{630.0, 76.0}, {375.0, 805.0}}
+                Other, 0x103e4daa0, {{630.0, 76.0}, {375.0, 805.0}}
+                  Other, 0x103e4dbc0, {{630.0, 76.0}, {375.0, 805.0}}
+                    Other, 0x103e4dce0, {{630.0, 76.0}, {375.0, 805.0}}
+                      Other, 0x103e4de00, {{630.0, 76.0}, {0.0, 0.0}}
+                        Other, 0x103e4df20, {{630.0, 76.0}, {375.0, 805.0}}
+                          Other, 0x103e4e040, {{630.0, 76.0}, {375.0, 805.0}}
+                            Other, 0x103e4e160, {{630.0, 76.0}, {375.0, 805.0}}
+                              Other, 0x103e4e280, {{630.0, 76.0}, {375.0, 805.0}}
+            Other, 0x103e4e3a0, {{630.0, 76.0}, {375.0, 805.0}}
+              Other, 0x103e4e4c0, {{630.0, 76.0}, {375.0, 805.0}}, identifier: 'ActivityListView'
+                Other, 0x103e4e5e0, {{630.0, 76.0}, {375.0, 805.0}}, identifier: 'ShareSheet.RemoteContainerView'
+                  Other, 0x103e4e700, {{630.0, 76.0}, {375.0, 805.0}}
+                    Other, 0x103e4e820, {{630.0, 76.0}, {375.0, 805.0}}
+                      Other, 0x103e4e940, {{630.0, 76.0}, {375.0, 805.0}}
+                        Other, 0x103e4ea60, {{630.0, 76.0}, {375.0, 805.0}}
+                          Other, 0x103e4eb80, {{630.0, 76.0}, {375.0, 805.0}}
+                            Other, 0x103e4eca0, {{630.0, 76.0}, {375.0, 805.0}}
+                              Other, 0x103e4edc0, {{630.0, 76.0}, {375.0, 805.0}}
+                                Other, 0x103e4eee0, {{630.0, 76.0}, {375.0, 805.0}}
+                                  Other, 0x103e4f000, {{630.0, 76.0}, {375.0, 805.0}}
+                                    Other, 0x103e4f120, {{630.0, 76.0}, {375.0, 805.0}}
+                                      NavigationBar, 0x103e4f240, {{630.0, 99.0}, {375.0, 109.0}}, identifier: '文房'
+                                        Image, 0x103e4f360, {{656.5, 107.0}, {64.0, 64.0}}
+                                        Other, 0x103e4f480, {{735.5, 107.0}, {243.0, 18.0}}, identifier: 'LP.CaptionBar.TopCaption', label: '文房'
+                                        Other, 0x103e4f5a0, {{735.5, 125.0}, {243.0, 20.0}}, identifier: 'LP.CaptionBar.BottomCaption', label: 'localhost'
+                                        Button, 0x103e4f6c0, {{735.5, 156.0}, {72.0, 36.0}}, label: '選項 '
+                                          StaticText, 0x103e4f7e0, {{749.5, 163.5}, {43.5, 20.5}}, label: '選項 '
+                                      Other, 0x103e4f900, {{630.0, 76.0}, {375.0, 805.0}}
+                                        Other, 0x103e4fa20, {{630.0, 76.0}, {375.0, 805.0}}
+                                          Other, 0x103e4fb40, {{630.0, 76.0}, {375.0, 805.0}}, identifier: 'shareSheet.activity.contentView'
+                                            CollectionView, 0x103e4fc60, {{630.0, 76.0}, {375.0, 805.0}}, identifier: 'activityCollectionView'
+                                              Other, 0x103e4fd80, {{630.0, 76.0}, {375.0, 805.0}}
+                                                Other, 0x103e4fea0, {{630.0, 76.0}, {375.0, 186.8}}
+                                              Other, 0x103e4ffc0, {{630.0, 76.0}, {375.0, 805.0}}
+                                              ScrollView, 0x103e500e0, {{648.0, 208.0}, {339.0, 118.0}}
+                                                Cell, 0x103e50200, {{648.0, 208.0}, {82.0, 117.5}}, identifier: 'shareCell', label: 'News'
+                                                  Other, 0x103e50320, {{648.0, 208.0}, {82.0, 117.5}}
+                                                    Other, 0x103e50440, {{648.0, 295.0}, {82.0, 14.5}}
+                                                      StaticText, 0x103e50560, {{648.0, 295.0}, {82.0, 14.5}}, identifier: 'cellTitleLabel', label: 'News'
+                                                      StaticText, 0x103e50680, {{648.0, 295.0}, {33.0, 30.5}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                      Other, 0x103e507a0, {{648.0, 295.0}, {82.0, 14.5}}
+                                                    Image, 0x103e508c0, {{657.5, 224.0}, {63.0, 63.0}}, identifier: 'activityImageView'
+                                                Cell, 0x103e509e0, {{733.5, 208.0}, {82.0, 117.5}}, identifier: 'shareCell', label: '提醒事項'
+                                                  Other, 0x103e50b00, {{733.5, 208.0}, {82.0, 117.5}}
+                                                    Other, 0x103e50c20, {{733.5, 295.0}, {82.0, 14.5}}
+                                                      StaticText, 0x103e50d40, {{733.5, 295.0}, {82.0, 14.5}}, identifier: 'cellTitleLabel', label: '提醒事項'
+                                                      StaticText, 0x103e50e60, {{733.5, 295.0}, {33.0, 30.5}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                      Other, 0x103e50f80, {{733.5, 295.0}, {82.0, 14.5}}
+                                                    Image, 0x103e510a0, {{743.0, 224.0}, {63.0, 63.0}}, identifier: 'activityImageView'
+                                                Cell, 0x103e511c0, {{819.0, 208.0}, {82.0, 117.5}}, identifier: 'shareCell', label: '更多'
+                                                  Other, 0x103e512e0, {{819.0, 208.0}, {82.0, 117.5}}
+                                                    Other, 0x103e51400, {{819.0, 295.0}, {82.0, 14.5}}
+                                                      StaticText, 0x103e51520, {{819.0, 295.0}, {82.0, 14.5}}, identifier: 'cellTitleLabel', label: '更多'
+                                                      StaticText, 0x103e51640, {{819.0, 295.0}, {33.0, 30.5}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                      Other, 0x103e51760, {{819.0, 295.0}, {82.0, 14.5}}
+                                                    Image, 0x103e51880, {{828.5, 224.0}, {63.0, 63.0}}, identifier: 'activityImageView'
+                                              ScrollView, 0x103e519a0, {{648.0, 327.0}, {339.0, 133.5}}
+                                                Cell, 0x103e51ac0, {{648.0, 327.0}, {82.0, 133.5}}, identifier: 'actionGroupCell', label: '拷貝'
+                                                  Other, 0x103e51be0, {{648.0, 327.0}, {82.0, 133.5}}
+                                                    Other, 0x103e51d00, {{648.0, 414.0}, {82.0, 14.5}}
+                                                      StaticText, 0x105836cf0, {{648.0, 414.0}, {82.0, 14.5}}, identifier: 'cellTitleLabel', label: '拷貝'
+                                                      StaticText, 0x105827250, {{648.0, 414.0}, {33.0, 30.5}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                      Other, 0x105824030, {{648.0, 414.0}, {82.0, 14.5}}
+                                                    Other, 0x1058375e0, {{656.5, 343.0}, {65.0, 65.0}}
+                                                    Image, 0x1058268c0, {{673.0, 357.5}, {32.0, 36.0}}, identifier: 'activityImageView', label: '拷貝'
+                                                Cell, 0x1058269e0, {{733.5, 327.0}, {82.0, 133.5}}, identifier: 'actionGroupCell', label: '加入「書籤」'
+                                                  Other, 0x10582bda0, {{733.5, 327.0}, {82.0, 133.5}}
+                                                    Other, 0x10582bec0, {{733.5, 414.0}, {82.0, 14.5}}
+                                                      StaticText, 0x10582bfe0, {{733.5, 414.0}, {82.0, 14.5}}, identifier: 'cellTitleLabel', label: '加入「書籤」'
+                                                      StaticText, 0x10582c100, {{733.5, 414.0}, {33.0, 30.5}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                      Other, 0x10582c220, {{733.5, 414.0}, {82.0, 14.5}}
+                                                    Other, 0x10582c340, {{742.0, 343.0}, {65.0, 65.0}}
+                                                    Image, 0x10582c460, {{758.5, 360.0}, {32.0, 31.5}}, identifier: 'activityImageView', label: '書籤'
+                                                Cell, 0x10582c580, {{819.0, 327.0}, {82.0, 133.5}}, identifier: 'actionGroupCell', label: '加入閱讀列表'
+                                                  Other, 0x10582c6a0, {{819.0, 327.0}, {82.0, 133.5}}
+                                                    Other, 0x10582c7c0, {{819.0, 414.0}, {82.0, 14.5}}
+                                                      StaticText, 0x10582c8e0, {{819.0, 414.0}, {82.0, 14.5}}, identifier: 'cellTitleLabel', label: '加入閱讀列表'
+                                                      StaticText, 0x10582ca00, {{819.0, 414.0}, {33.0, 30.5}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                      Other, 0x10582cb20, {{819.0, 414.0}, {82.0, 14.5}}
+                                                    Other, 0x10582cc40, {{827.5, 343.0}, {65.0, 65.0}}
+                                                    Image, 0x10582cd60, {{844.0, 365.5}, {32.0, 20.5}}, identifier: 'activityImageView', label: '閱讀列表'
+                                                Cell, 0x10582ce80, {{904.5, 327.0}, {82.0, 133.5}}, identifier: 'actionGroupCell', label: '檢視較少'
+                                                  Other, 0x10582cfa0, {{904.5, 327.0}, {82.0, 133.5}}
+                                                    Other, 0x10582d0c0, {{904.5, 414.0}, {82.0, 14.5}}
+                                                      StaticText, 0x10582d1e0, {{904.5, 414.0}, {82.0, 14.5}}, identifier: 'cellTitleLabel', label: '檢視較少'
+                                                      StaticText, 0x10582d480, {{904.5, 414.0}, {33.0, 30.5}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                      Other, 0x10582d5a0, {{904.5, 414.0}, {82.0, 14.5}}
+                                                    Other, 0x10582d6c0, {{913.0, 343.0}, {65.0, 65.0}}
+                                                    Image, 0x10582d7e0, {{929.5, 366.5}, {32.0, 17.0}}, identifier: 'activityImageView', label: '往上'
+                                              Other, 0x10582ff00, {{656.5, 326.0}, {322.0, 1.0}}, identifier: 'collectionView.footerView'
+                                              Cell, 0x105830020, {{646.0, 470.5}, {343.0, 50.5}}, identifier: 'actionGroupCell', label: '將書籤加入檔案夾⋯'
+                                                Other, 0x105830140, {{646.0, 470.5}, {343.0, 50.5}}
+                                                  Other, 0x105830260, {{646.0, 470.5}, {343.0, 50.5}}
+                                                Other, 0x105830380, {{646.0, 470.5}, {343.0, 50.5}}
+                                                  Other, 0x1058304a0, {{646.0, 470.5}, {343.0, 50.5}}
+                                                  Other, 0x1058305c0, {{662.0, 480.0}, {32.0, 32.0}}, identifier: 'imageStackView'
+                                                    Image, 0x1058306e0, {{662.0, 478.0}, {32.0, 36.0}}, identifier: 'activityImageView', label: '書籤'
+                                                  Other, 0x105830800, {{662.0, 480.0}, {32.0, 32.0}}
+                                                  Other, 0x105830920, {{702.0, 485.5}, {271.0, 20.5}}, identifier: 'titleStackView'
+                                                    StaticText, 0x105830a40, {{702.0, 485.5}, {271.0, 20.5}}, identifier: 'titleLabel', label: '將書籤加入檔案夾⋯'
+                                                  Other, 0x105830b60, {{702.0, 485.5}, {271.0, 20.5}}
+                                              Cell, 0x105830c80, {{646.0, 521.0}, {343.0, 50.5}}, identifier: 'actionGroupCell', label: '加入喜好項目'
+                                                Other, 0x105830da0, {{646.0, 521.0}, {343.0, 50.5}}
+                                                  Other, 0x105830ec0, {{646.0, 521.0}, {343.0, 50.5}}
+                                                Other, 0x105830fe0, {{646.0, 521.0}, {343.0, 50.5}}
+                                                  Other, 0x105831100, {{646.0, 521.0}, {343.0, 50.5}}
+                                                  Other, 0x105831220, {{662.0, 530.5}, {32.0, 32.0}}, identifier: 'imageStackView'
+                                                    Image, 0x105831340, {{662.0, 526.0}, {32.0, 39.0}}, identifier: 'activityImageView', label: '喜好項目'
+                                                  Other, 0x105831460, {{662.0, 530.5}, {32.0, 32.0}}
+                                                  Other, 0x105831580, {{702.0, 536.0}, {271.0, 20.5}}, identifier: 'titleStackView'
+                                                    StaticText, 0x1058316a0, {{702.0, 536.0}, {271.0, 20.5}}, identifier: 'titleLabel', label: '加入喜好項目'
+                                                  Other, 0x1058317c0, {{702.0, 536.0}, {271.0, 20.5}}
+                                              Other, 0x1058318e0, {{702.0, 520.0}, {271.0, 1.0}}
+                                              Cell, 0x105831a00, {{646.0, 571.5}, {343.0, 50.5}}, identifier: 'actionGroupCell', label: '在網頁中尋找'
+                                                Other, 0x105831b20, {{646.0, 571.5}, {343.0, 50.5}}
+                                                  Other, 0x105831c40, {{646.0, 571.5}, {343.0, 50.5}}
+                                                Other, 0x105831d60, {{646.0, 571.5}, {343.0, 50.5}}
+                                                  Other, 0x105831e80, {{646.0, 571.5}, {343.0, 50.5}}
+                                                  Other, 0x105831fa0, {{662.0, 581.0}, {32.0, 32.0}}, identifier: 'imageStackView'
+                                                    Image, 0x1058320c0, {{662.0, 576.5}, {32.5, 42.5}}, identifier: 'activityImageView', label: '搜尋文件'
+                                                  Other, 0x1058321e0, {{702.0, 586.5}, {271.0, 20.5}}, identifier: 'titleStackView'
+                                                    StaticText, 0x105832300, {{702.0, 586.5}, {271.0, 20.5}}, identifier: 'titleLabel', label: '在網頁中尋找'
+                                                  Other, 0x105832420, {{702.0, 586.5}, {271.0, 20.5}}
+                                              Other, 0x105832540, {{702.0, 570.5}, {271.0, 1.0}}
+                                              Cell, 0x105832660, {{646.0, 622.0}, {343.0, 50.5}}, identifier: 'actionGroupCell', label: '加入主畫面'
+                                                Other, 0x105832780, {{646.0, 622.0}, {343.0, 50.5}}
+                                                  Other, 0x1058328a0, {{646.0, 622.0}, {343.0, 50.5}}
+                                                Other, 0x1058329c0, {{646.0, 622.0}, {343.0, 50.5}}
+                                                  Other, 0x105832ae0, {{646.0, 622.0}, {343.0, 50.5}}
+                                                  Other, 0x105832c00, {{662.0, 631.5}, {32.0, 32.0}}, identifier: 'imageStackView'
+                                                    Image, 0x105832d20, {{662.0, 629.5}, {32.0, 35.5}}, identifier: 'activityImageView', label: '加入主畫面'
+                                                  Other, 0x105832e40, {{702.0, 637.0}, {271.0, 20.5}}, identifier: 'titleStackView'
+                                                    StaticText, 0x105832f60, {{702.0, 637.0}, {271.0, 20.5}}, identifier: 'titleLabel', label: '加入主畫面'
+                                                  Other, 0x105833080, {{702.0, 637.0}, {271.0, 20.5}}
+                                              Other, 0x1058331a0, {{702.0, 621.0}, {271.0, 1.0}}
+                                              Cell, 0x1058332c0, {{646.0, 692.5}, {343.0, 50.5}}, identifier: 'actionGroupCell', label: '標示'
+                                                Other, 0x1058333e0, {{646.0, 692.5}, {343.0, 50.5}}
+                                                  Other, 0x105833500, {{646.0, 692.5}, {343.0, 50.5}}
+                                                Other, 0x105833620, {{646.0, 692.5}, {343.0, 50.5}}
+                                                  Other, 0x105833740, {{646.0, 692.5}, {343.0, 50.5}}
+                                                  Other, 0x105833860, {{662.0, 702.0}, {32.0, 32.0}}, identifier: 'imageStackView'
+                                                    Image, 0x105833980, {{662.0, 699.0}, {32.0, 38.0}}, identifier: 'activityImageView', label: '標示'
+                                                  Other, 0x105833aa0, {{702.0, 707.5}, {271.0, 20.5}}, identifier: 'titleStackView'
+                                                    StaticText, 0x105833bc0, {{702.0, 707.5}, {271.0, 20.5}}, identifier: 'titleLabel', label: '標示'
+                                                  Other, 0x105833ce0, {{702.0, 707.5}, {271.0, 20.5}}
+                                              Cell, 0x105833e00, {{646.0, 743.0}, {343.0, 50.5}}, identifier: 'actionGroupCell', label: '列印'
+                                                Other, 0x105833f20, {{646.0, 743.0}, {343.0, 50.5}}
+                                                  Other, 0x105834040, {{646.0, 743.0}, {343.0, 50.5}}
+                                                Other, 0x105834160, {{646.0, 743.0}, {343.0, 50.5}}
+                                                  Other, 0x105834280, {{646.0, 743.0}, {343.0, 50.5}}
+                                                  Other, 0x1058343a0, {{662.0, 752.5}, {32.0, 32.0}}, identifier: 'imageStackView'
+                                                    Image, 0x1058344c0, {{662.0, 749.0}, {32.0, 39.0}}, identifier: 'activityImageView', label: '列印'
+                                                  Other, 0x1058345e0, {{702.0, 758.0}, {271.0, 20.5}}, identifier: 'titleStackView'
+                                                    StaticText, 0x105834700, {{702.0, 758.0}, {271.0, 20.5}}, identifier: 'titleLabel', label: '列印'
+                                                  Other, 0x105834820, {{702.0, 758.0}, {271.0, 20.5}}
+                                              Other, 0x105834940, {{702.0, 742.0}, {271.0, 1.0}}
+                                              Other, 0x105834a60, {{646.0, 793.5}, {343.0, 74.5}}, identifier: 'collectionView.footerEditView'
+                                                Button, 0x105834b80, {{772.0, 813.5}, {91.5, 34.5}}, identifier: 'editButton', label: '編輯動作'
+                                                  StaticText, 0x105834ca0, {{784.0, 820.5}, {67.5, 20.5}}, label: '編輯動作'
+                                            Other, 0x105834dc0, {{656.5, 208.0}, {322.0, 1.0}}
+                                      Other, 0x105834ee0, {{630.0, 76.0}, {375.0, 805.0}}
+                                        Other, 0x105835000, {{630.0, 76.0}, {375.0, 805.0}}
+                      Other, 0x105835120, {{0.0, 0.0}, {0.0, 0.0}}
+    Window, 0x105835240, {{0.0, 0.0}, {1024.0, 1366.0}}
+      Other, 0x105835360, {{0.0, 0.0}, {1024.0, 1366.0}}
+        Other, 0x105835480, {{0.0, 0.0}, {1024.0, 1366.0}}
+Path to element:
+ →Application, 0x103e3f170, pid: 5160, label: 'Safari'
+Query chain:
+ →Find: Application 'com.apple.mobilesafari'
+  Output: {
+    Application, 0x103e324b0, pid: 5160, label: 'Safari'
+  }
