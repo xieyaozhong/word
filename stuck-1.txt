@@ -1,0 +1,21 @@
+15:44:38 begun 15:44:16.558 pids ['27566', '27660']
+USER               PID  %CPU %MEM      VSZ    RSS   TT  STAT STARTED      TIME COMMAND
+root              1804  49.9  0.0 33659436   5972   ??  Rs    3:09PM   8:39.80 /usr/libexec/diagnosticd
+runner            1791  43.6  0.7 33704276 100164   ??  Rs    3:09PM  18:50.87 /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+root              1117  33.6  0.2 35493572  31696   ??  R<    3:08PM   3:05.93 /var/folders/sc/k_jj0cw97xl3c58x9snpn7480000gn/T/provjobd1271778127
+runner            1802  21.1  0.4 33706160  54792   ??  Ss    3:09PM  10:18.73 /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/ApplePushService.framework/apsd
+runner           27566  18.9  8.2 53635504 1202028   ??  Ss    3:34PM   2:09.97 /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/com.apple.WebKit.WebContent -LaunchArguments eyJlbmhhbmNlZFNlY3VyaXR5IjpmYWxzZSwidHlwZSI6OCwic2VydmljZU5hbWUiOiJjb20uYXBwbGUuV2ViS2l0LldlYkNvbnRlbnQifQ==
+runner           39190  13.7  0.0 34133160   1052   ??  R<    3:44PM   0:00.06 sh -c ps aux -r | head -15; uptime
+root             39182  13.6  0.0 34189452   5784   ??  R     3:44PM   0:00.06 (diskutil)
+runner           23681  12.3  1.9 36994184 281204   ??  Ss    3:32PM   1:10.66 /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/Applications/SafariViewService.app/SafariViewService
+root               132  10.4  0.1 33709356  12020   ??  Ss    3:06PM   0:19.61 /usr/libexec/opendirectoryd
+runner           17211   7.8  0.1 34112400   9548   ??  S<    3:28PM   0:00.93 /usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python /Users/runner/work/word/word/tests/ios/stuck.py /Users/runner/work/word/word/shots
+root              1123   4.3  0.0 33660372   2560   ??  Rs    3:08PM   0:01.23 /usr/libexec/sysmond
+root                 1   4.2  0.1 34158136  15692   ??  Rs    3:06PM   0:43.76 /sbin/launchd
+root               122   4.2  0.0 33694656   4748   ??  Ss    3:06PM   0:24.81 /usr/libexec/diskarbitrationd
+runner            1764   3.2  0.7 34441604 103832   ??  Rs    3:09PM   1:36.16 /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/backboardd
+15:44  up 39 mins, 1 user, load averages: 330.93 290.35 307.01
+27566  15.2 /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/com.apple.WebKit.WebContent
+27570   0.7 /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/GPUExtension.appex/com.apple.WebKit.GPU
+27660   0.0 /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/com.apple.WebKit.WebContent
+24099   0.0 /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/NetworkingExtension.appex/com.apple.WebKit.Networking

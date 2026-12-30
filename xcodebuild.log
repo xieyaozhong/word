@@ -1,0 +1,602 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Wenfang.xcodeproj -scheme Try -destination id=44564B49-A6F3-4D83-9134-33025CF2C408 -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+2026-12-30 15:30:12.579158+0000 Try-Runner[19827:65327] [Default] Running tests...
+2026-12-30 15:30:12.795510+0000 Try-Runner[19827:65327] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-12-30 15:30:37.130.
+Test Suite 'Try.xctest' started at 2026-12-30 15:30:37.133.
+Test Suite 'Try' started at 2026-12-30 15:30:37.134.
+Test Case '-[Try.Try testAll]' started.
+    t =     0.01s Start Test at 2026-12-30 15:30:37.141
+    t =     0.78s Set Up
+    t =     0.78s Find the Application 'com.apple.springboard'
+【文房】 螢幕 (1024.0, 1366.0)
+    t =     1.23s Open com.apple.mobilesafari
+    t =     1.24s     Activate com.apple.mobilesafari
+    t =     1.59s         Wait for com.apple.mobilesafari to idle
+    t =     2.45s Wait for com.apple.mobilesafari to become Running Foreground
+    t =    19.80s Checking existence of `Button (First Match)`
+    t =    20.33s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (7.0, 683.0)
+    t =    20.33s     Wait for com.apple.springboard to idle
+    t =    20.34s     Find the Application 'com.apple.springboard'
+    t =    20.47s     Check for interrupting elements affecting " " Application
+    t =    20.51s         Wait for com.apple.mobilesafari to idle
+    t =    20.81s     Synthesize event
+    t =    20.82s         Find the Application 'com.apple.springboard'
+    t =    20.93s         Find the Application 'com.apple.springboard'
+    t =    21.06s         Find the Application 'com.apple.springboard'
+    t =    21.62s     Wait for com.apple.springboard to idle
+【文房】 Safari：網頁從 (0.0, 86.0) 開始，寬 1024.0 高 1280.0
+    t =    29.62s Requesting snapshot of accessibility hierarchy for app with pid 4892
+    t =    33.02s Requesting snapshot of accessibility hierarchy for app with pid 4892
+    t =    33.51s Checking existence of `"ShareButton" Button`
+    t =    33.63s Find the "ShareButton" Button
+    t =    33.85s Tap "ShareButton" Button
+    t =    33.85s     Wait for com.apple.mobilesafari to idle
+    t =    33.86s     Find the "ShareButton" Button
+    t =    34.01s     Check for interrupting elements affecting "ShareButton" Button
+    t =    34.20s         Wait for com.apple.springboard to idle
+    t =    34.49s     Synthesize event
+    t =    34.92s     Wait for com.apple.mobilesafari to idle
+    t =    40.49s Waiting 60.0s for Any (First Match) to exist
+    t =    41.53s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    41.56s         Checking existence of `Any (First Match)`
+    t =    42.08s         Capturing element debug description
+    t =    42.50s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    42.50s         Checking existence of `Any (First Match)`
+    t =    42.82s         Capturing element debug description
+    t =    43.53s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    43.53s         Checking existence of `Any (First Match)`
+    t =    43.85s         Capturing element debug description
+    t =    44.50s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    44.50s         Checking existence of `Any (First Match)`
+    t =    47.72s         Capturing element debug description
+    t =    48.50s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    48.50s         Checking existence of `Any (First Match)`
+    t =    77.77s Checking existence of `Any (First Match)`
+    t =    78.36s Checking existence of `Any (First Match)`
+    t =    78.84s Waiting 15.0s for Any (First Match) to exist
+    t =    79.85s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    79.85s         Checking existence of `Any (First Match)`
+    t =    80.33s Find the Any (First Match)
+    t =    80.86s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (945.5, 393.8)
+    t =    80.86s     Wait for com.apple.springboard to idle
+    t =    80.87s     Find the Application 'com.apple.springboard'
+    t =    81.02s     Check for interrupting elements affecting " " Application
+    t =    81.05s         Wait for com.apple.mobilesafari to idle
+    t =    81.54s     Synthesize event
+    t =    81.55s         Find the Application 'com.apple.springboard'
+    t =    81.66s         Find the Application 'com.apple.springboard'
+    t =    81.79s         Find the Application 'com.apple.springboard'
+    t =    82.53s     Wait for com.apple.springboard to idle
+    t =    88.76s Checking existence of `Any (First Match)`
+    t =    89.45s Checking existence of `Any (First Match)`
+    t =    90.07s Checking existence of `Any (First Match)`
+    t =    90.75s Find the Any (First Match)
+    t =    94.78s Requesting snapshot of accessibility hierarchy for app with pid 4892
+    t =   101.10s Requesting snapshot of accessibility hierarchy for app with pid 4892
+    t =   101.90s Waiting 15.0s for Any (First Match) to exist
+    t =   102.93s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   102.93s         Checking existence of `Any (First Match)`
+    t =   103.53s Find the Any (First Match)
+    t =   104.16s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (817.5, 647.2)
+    t =   104.16s     Wait for com.apple.springboard to idle
+    t =   104.20s     Find the Application 'com.apple.springboard'
+    t =   104.36s     Check for interrupting elements affecting " " Application
+    t =   104.39s         Wait for com.apple.mobilesafari to idle
+    t =   104.96s     Synthesize event
+    t =   104.97s         Find the Application 'com.apple.springboard'
+    t =   105.08s         Find the Application 'com.apple.springboard'
+    t =   105.33s         Find the Application 'com.apple.springboard'
+    t =   105.80s     Wait for com.apple.springboard to idle
+    t =   120.06s Requesting snapshot of accessibility hierarchy for app with pid 4892
+    t =   139.38s Requesting snapshot of accessibility hierarchy for app with pid 4892
+    t =   140.35s Waiting 15.0s for Any (First Match) to exist
+    t =   141.35s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   141.35s         Checking existence of `Any (First Match)`
+    t =   142.14s Find the Any (First Match)
+    t =   143.11s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (759.0, 395.0)
+    t =   143.12s     Wait for com.apple.springboard to idle
+    t =   143.12s     Find the Application 'com.apple.springboard'
+    t =   143.25s     Check for interrupting elements affecting " " Application
+    t =   143.27s         Wait for com.apple.mobilesafari to idle
+    t =   143.88s     Synthesize event
+    t =   143.89s         Find the Application 'com.apple.springboard'
+    t =   144.00s         Find the Application 'com.apple.springboard'
+    t =   144.12s         Find the Application 'com.apple.springboard'
+    t =   144.55s     Wait for com.apple.springboard to idle
+    t =   182.25s Waiting 4.0s for "文房" Icon to exist
+    t =   183.29s     Checking `Expect predicate `existsNoRetry == 1` for object "文房" Icon`
+    t =   183.29s         Checking existence of `"文房" Icon`
+    t =   183.70s Find the "文房" Icon
+    t =   184.40s Find the "文房" Icon
+    t =   204.07s Find the "文房" Icon
+    t =   235.75s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (674.0, 336.8)
+    t =   235.75s     Wait for com.apple.springboard to idle
+    t =   235.76s     Find the Application 'com.apple.springboard'
+    t =   236.13s     Check for interrupting elements affecting " " Application
+    t =   236.17s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =   239.26s     Synthesize event
+    t =   239.27s         Find the Application 'com.apple.springboard'
+    t =   239.48s         Find the Application 'com.apple.springboard'
+    t =   239.66s         Find the Application 'com.apple.springboard'
+    t =   245.17s     Wait for com.apple.springboard to idle
+    t =   254.61s Wait for com.apple.webapp to become Running Foreground
+【文房】 網頁 app 在前景：true
+    t =   275.01s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (7.0, 683.0)
+    t =   275.01s     Wait for com.apple.springboard to idle
+    t =   275.02s     Find the Application 'com.apple.springboard'
+    t =   275.16s     Check for interrupting elements affecting " " Application
+    t =   275.17s         Wait for com.apple.webapp to idle
+    t =   275.63s     Synthesize event
+    t =   275.63s         Find the Application 'com.apple.springboard'
+    t =   275.89s         Find the Application 'com.apple.springboard'
+    t =   276.13s         Find the Application 'com.apple.springboard'
+    t =   276.59s     Wait for com.apple.springboard to idle
+【文房】 app：網頁從 (0.0, 0.0) 開始，寬 1024.0 高 1334.0
+【文房】 離線準備：編輯器下載好了，沒有網路也能用。，76 秒
+    t =   389.36s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (444.0, 250.0)
+    t =   389.36s     Wait for com.apple.springboard to idle
+    t =   389.37s     Find the Application 'com.apple.springboard'
+    t =   389.51s     Check for interrupting elements affecting " " Application
+    t =   389.53s         Wait for com.apple.webapp to idle
+    t =   389.83s     Synthesize event
+    t =   389.84s         Find the Application 'com.apple.springboard'
+    t =   389.97s         Find the Application 'com.apple.springboard'
+    t =   390.10s         Find the Application 'com.apple.springboard'
+    t =   390.97s     Wait for com.apple.springboard to idle
+【文房】 app 新文件：開好了，26 秒，檔名 未命名文件.docx
+    t =   456.88s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (409.6, 614.7)
+    t =   456.88s     Wait for com.apple.springboard to idle
+    t =   456.89s     Find the Application 'com.apple.springboard'
+    t =   457.03s     Check for interrupting elements affecting " " Application
+    t =   457.06s         Wait for com.apple.webapp to idle
+    t =   457.86s     Synthesize event
+    t =   457.86s         Find the Application 'com.apple.springboard'
+    t =   458.07s         Find the Application 'com.apple.springboard'
+    t =   458.22s         Find the Application 'com.apple.springboard'
+    t =   458.91s     Wait for com.apple.springboard to idle
+【文房】 app 文件點一下：鍵盤有跳出來（371）
+    t =   486.28s Find the Keyboard (First Match)
+    t =   487.16s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (230.8, 1185.5)
+    t =   487.16s     Wait for com.apple.springboard to idle
+    t =   487.17s     Find the Application 'com.apple.springboard'
+    t =   487.31s     Check for interrupting elements affecting " " Application
+    t =   487.36s         Wait for com.apple.webapp to idle
+    t =   488.10s     Synthesize event
+    t =   488.15s         Find the Application 'com.apple.springboard'
+    t =   488.29s         Find the Application 'com.apple.springboard'
+    t =   488.52s         Find the Application 'com.apple.springboard'
+    t =   489.32s     Wait for com.apple.springboard to idle
+    t =   489.48s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (566.8, 1120.5)
+    t =   489.48s     Wait for com.apple.springboard to idle
+    t =   489.50s     Find the Application 'com.apple.springboard'
+    t =   489.67s     Check for interrupting elements affecting " " Application
+    t =   489.71s         Wait for com.apple.webapp to idle
+    t =   493.31s     Synthesize event
+    t =   493.50s         Find the Application 'com.apple.springboard'
+    t =   493.67s         Find the Application 'com.apple.springboard'
+    t =   494.25s         Find the Application 'com.apple.springboard'
+    t =   494.77s     Wait for com.apple.springboard to idle
+    t =   494.94s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (247.0, 1055.5)
+    t =   494.94s     Wait for com.apple.springboard to idle
+    t =   494.96s     Find the Application 'com.apple.springboard'
+    t =   495.21s     Check for interrupting elements affecting " " Application
+    t =   495.31s         Wait for com.apple.webapp to idle
+    t =   495.86s     Synthesize event
+    t =   495.87s         Find the Application 'com.apple.springboard'
+    t =   496.19s         Find the Application 'com.apple.springboard'
+    t =   496.39s         Find the Application 'com.apple.springboard'
+    t =   497.04s     Wait for com.apple.springboard to idle
+    t =   497.37s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (336.2, 1250.5)
+    t =   497.37s     Wait for com.apple.springboard to idle
+    t =   497.38s     Find the Application 'com.apple.springboard'
+    t =   497.55s     Check for interrupting elements affecting " " Application
+    t =   497.70s         Wait for com.apple.webapp to idle
+    t =   498.42s     Synthesize event
+    t =   498.43s         Find the Application 'com.apple.springboard'
+    t =   498.69s         Find the Application 'com.apple.springboard'
+    t =   498.97s         Find the Application 'com.apple.springboard'
+    t =   499.61s     Wait for com.apple.springboard to idle
+    t =   499.94s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (723.8, 1185.5)
+    t =   499.94s     Wait for com.apple.springboard to idle
+    t =   499.98s     Find the Application 'com.apple.springboard'
+    t =   500.36s     Check for interrupting elements affecting " " Application
+    t =   500.38s         Wait for com.apple.webapp to idle
+    t =   501.03s     Synthesize event
+    t =   501.10s         Find the Application 'com.apple.springboard'
+    t =   501.39s         Find the Application 'com.apple.springboard'
+    t =   501.67s         Find the Application 'com.apple.springboard'
+    t =   502.37s     Wait for com.apple.springboard to idle
+    t =   502.64s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (247.0, 1055.5)
+    t =   502.64s     Wait for com.apple.springboard to idle
+    t =   502.65s     Find the Application 'com.apple.springboard'
+    t =   502.92s     Check for interrupting elements affecting " " Application
+    t =   503.12s         Wait for com.apple.webapp to idle
+    t =   503.84s     Synthesize event
+    t =   503.84s         Find the Application 'com.apple.springboard'
+    t =   503.96s         Find the Application 'com.apple.springboard'
+    t =   504.22s         Find the Application 'com.apple.springboard'
+    t =   504.85s     Wait for com.apple.springboard to idle
+    t =   524.51s Find the Keyboard (First Match)
+    t =   525.22s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (962.2, 1185.5)
+    t =   525.22s     Wait for com.apple.springboard to idle
+    t =   525.23s     Find the Application 'com.apple.springboard'
+    t =   525.43s     Check for interrupting elements affecting " " Application
+    t =   525.46s         Wait for com.apple.webapp to idle
+    t =   526.10s     Synthesize event
+    t =   526.11s         Find the Application 'com.apple.springboard'
+    t =   526.23s         Find the Application 'com.apple.springboard'
+    t =   526.67s         Find the Application 'com.apple.springboard'
+    t =   527.13s     Wait for com.apple.springboard to idle
+    t =   543.17s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (904.0, 47.0)
+    t =   543.17s     Wait for com.apple.springboard to idle
+    t =   543.18s     Find the Application 'com.apple.springboard'
+    t =   543.26s     Check for interrupting elements affecting " " Application
+    t =   543.28s         Wait for com.apple.webapp to idle
+    t =   543.79s     Synthesize event
+    t =   543.80s         Find the Application 'com.apple.springboard'
+    t =   543.92s         Find the Application 'com.apple.springboard'
+    t =   544.28s         Find the Application 'com.apple.springboard'
+    t =   544.72s     Wait for com.apple.springboard to idle
+    t =   567.92s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (906.0, 124.0)
+    t =   567.92s     Wait for com.apple.springboard to idle
+    t =   567.93s     Find the Application 'com.apple.springboard'
+    t =   568.02s     Check for interrupting elements affecting " " Application
+    t =   568.04s         Wait for com.apple.webapp to idle
+    t =   568.44s     Synthesize event
+    t =   568.44s         Find the Application 'com.apple.springboard'
+    t =   568.52s         Find the Application 'com.apple.springboard'
+    t =   568.62s         Find the Application 'com.apple.springboard'
+    t =   569.11s     Wait for com.apple.springboard to idle
+【文房】 app-分享：等了 2 秒
+    t =   572.75s Waiting 2.0s for Any (First Match) to exist
+    t =   573.80s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   573.80s         Checking existence of `Any (First Match)`
+【文房】 app-分享：分享表有出來
+    t =   583.12s Requesting snapshot of accessibility hierarchy for app with pid 27284
+    t =   583.84s Requesting snapshot of accessibility hierarchy for app with pid 27284
+    t =   583.99s Checking existence of `Any (First Match)`
+    t =   584.13s Checking existence of `Any (First Match)`
+    t =   584.26s Checking existence of `Any (First Match)`
+    t =   587.37s Requesting snapshot of accessibility hierarchy for app with pid 27284
+    t =   588.19s Requesting snapshot of accessibility hierarchy for app with pid 27284
+    t =   588.39s Waiting 15.0s for Any (First Match) to exist
+    t =   589.42s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   589.42s         Checking existence of `Any (First Match)`
+    t =   589.63s Find the Any (First Match)
+    t =   589.84s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (383.0, 795.2)
+    t =   589.84s     Wait for com.apple.springboard to idle
+    t =   589.85s     Find the Application 'com.apple.springboard'
+    t =   589.97s     Check for interrupting elements affecting " " Application
+    t =   589.99s         Wait for com.apple.webapp to idle
+    t =   590.26s     Synthesize event
+    t =   590.27s         Find the Application 'com.apple.springboard'
+    t =   590.38s         Find the Application 'com.apple.springboard'
+    t =   590.52s         Find the Application 'com.apple.springboard'
+    t =   590.98s     Wait for com.apple.springboard to idle
+    t =   599.23s Requesting snapshot of accessibility hierarchy for app with pid 27284
+    t =   600.19s Requesting snapshot of accessibility hierarchy for app with pid 27284
+    t =   600.39s Waiting 10.0s for Any (First Match) to exist
+    t =   601.42s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   601.42s         Checking existence of `Any (First Match)`
+    t =   601.60s         Capturing element debug description
+    t =   602.43s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   602.43s         Checking existence of `Any (First Match)`
+    t =   602.61s         Capturing element debug description
+    t =   603.43s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   603.43s         Checking existence of `Any (First Match)`
+    t =   603.61s         Capturing element debug description
+    t =   604.45s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   604.45s         Checking existence of `Any (First Match)`
+    t =   604.65s         Capturing element debug description
+    t =   605.48s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   605.48s         Checking existence of `Any (First Match)`
+    t =   605.67s         Capturing element debug description
+    t =   606.40s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   606.40s         Checking existence of `Any (First Match)`
+    t =   606.59s         Capturing element debug description
+    t =   607.40s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   607.40s         Checking existence of `Any (First Match)`
+    t =   607.59s         Capturing element debug description
+    t =   608.40s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   608.40s         Checking existence of `Any (First Match)`
+    t =   608.59s         Capturing element debug description
+    t =   609.40s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   609.40s         Checking existence of `Any (First Match)`
+    t =   609.59s         Capturing element debug description
+    t =   610.40s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   610.40s         Checking existence of `Any (First Match)`
+    t =   610.58s         Capturing element debug description
+    t =   610.59s     Checking existence of `Any (First Match)`
+    t =   610.93s Collecting debug information to assist test failure triage
+    t =   610.93s     Requesting snapshot of accessibility hierarchy for app with pid 27284
+【文房】 找不到「儲存」
+    t =   631.16s Waiting 5.0s for Any (First Match) to exist
+    t =   632.17s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   632.17s         Checking existence of `Any (First Match)`
+    t =   633.39s Find the Any (First Match)
+    t =   634.51s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (152.2, 395.0)
+    t =   634.51s     Wait for com.apple.springboard to idle
+    t =   634.52s     Find the Application 'com.apple.springboard'
+    t =   634.68s     Check for interrupting elements affecting " " Application
+    t =   634.71s         Wait for com.apple.webapp to idle
+    t =   635.82s     Synthesize event
+    t =   635.83s         Find the Application 'com.apple.springboard'
+    t =   635.94s         Find the Application 'com.apple.springboard'
+    t =   636.07s         Find the Application 'com.apple.springboard'
+    t =   636.53s     Wait for com.apple.springboard to idle
+    t =   655.37s Setting device orientation to Landscape Left
+    t =   655.38s     Device orientation changed to Landscape Left
+    t =   656.53s     Interface orientation changed to Landscape Right
+    t =   657.69s     Wait for com.apple.webapp to idle
+    t =   657.70s     Wait for com.apple.springboard to idle
+    t =   680.92s Setting device orientation to Portrait
+    t =   680.93s     Device orientation changed to Portrait
+    t =   681.46s     Interface orientation changed to Portrait
+    t =   681.88s     Wait for com.apple.webapp to idle
+    t =   681.99s     Wait for com.apple.springboard to idle
+    t =   701.86s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (44.0, 47.0)
+    t =   701.86s     Wait for com.apple.springboard to idle
+    t =   701.87s     Find the Application 'com.apple.springboard'
+    t =   701.99s     Check for interrupting elements affecting " " Application
+    t =   702.01s         Wait for com.apple.webapp to idle
+    t =   702.38s     Synthesize event
+    t =   702.38s         Find the Application 'com.apple.springboard'
+    t =   702.51s         Find the Application 'com.apple.springboard'
+    t =   702.65s         Find the Application 'com.apple.springboard'
+    t =   703.09s     Wait for com.apple.springboard to idle
+    t =   711.71s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (619.0, 250.0)
+    t =   711.71s     Wait for com.apple.springboard to idle
+    t =   711.72s     Find the Application 'com.apple.springboard'
+    t =   711.84s     Check for interrupting elements affecting " " Application
+    t =   711.86s         Wait for com.apple.webapp to idle
+    t =   712.13s     Synthesize event
+    t =   712.13s         Find the Application 'com.apple.springboard'
+    t =   712.24s         Find the Application 'com.apple.springboard'
+    t =   712.38s         Find the Application 'com.apple.springboard'
+    t =   712.86s     Wait for com.apple.springboard to idle
+【文房】 app 新試算表：開好了，16 秒，檔名 未命名試算表.xlsx
+    t =   758.47s Double tap Application 'com.apple.springboard'[0.00, 0.00] -> (409.6, 546.4)
+    t =   758.47s     Wait for com.apple.springboard to idle
+    t =   758.48s     Find the Application 'com.apple.springboard'
+    t =   758.61s     Check for interrupting elements affecting " " Application
+    t =   758.64s         Wait for com.apple.webapp to idle
+    t =   758.92s     Synthesize event
+    t =   758.93s         Find the Application 'com.apple.springboard'
+    t =   759.04s         Find the Application 'com.apple.springboard'
+    t =   759.17s         Find the Application 'com.apple.springboard'
+    t =   759.67s     Wait for com.apple.springboard to idle
+【文房】 app 儲存格點兩下：鍵盤沒有跳出來（0）
+    t =   780.82s Find the Keyboard (First Match)
+    t =   781.99s     Find the Keyboard (First Match) (retry 1)
+    t =   783.27s     Find the Keyboard (First Match) (retry 2)
+【文房】 找不到鍵盤
+    t =   796.32s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (614.4, 683.0)
+    t =   796.32s     Wait for com.apple.springboard to idle
+    t =   796.33s     Find the Application 'com.apple.springboard'
+    t =   796.43s     Check for interrupting elements affecting " " Application
+    t =   796.45s         Wait for com.apple.webapp to idle
+    t =   796.69s     Synthesize event
+    t =   796.70s         Find the Application 'com.apple.springboard'
+    t =   796.80s         Find the Application 'com.apple.springboard'
+    t =   796.91s         Find the Application 'com.apple.springboard'
+    t =   797.33s     Wait for com.apple.springboard to idle
+    t =   812.33s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (44.0, 47.0)
+    t =   812.33s     Wait for com.apple.springboard to idle
+    t =   812.34s     Find the Application 'com.apple.springboard'
+    t =   812.45s     Check for interrupting elements affecting " " Application
+    t =   812.47s         Wait for com.apple.webapp to idle
+    t =   812.69s     Synthesize event
+    t =   812.70s         Find the Application 'com.apple.springboard'
+    t =   812.79s         Find the Application 'com.apple.springboard'
+    t =   812.90s         Find the Application 'com.apple.springboard'
+    t =   813.31s     Wait for com.apple.springboard to idle
+    t =   817.32s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (136.0, 1097.0)
+    t =   817.32s     Wait for com.apple.springboard to idle
+    t =   817.33s     Find the Application 'com.apple.springboard'
+    t =   817.44s     Check for interrupting elements affecting " " Application
+    t =   817.46s         Wait for com.apple.webapp to idle
+    t =   817.74s     Synthesize event
+    t =   817.75s         Find the Application 'com.apple.springboard'
+    t =   817.85s         Find the Application 'com.apple.springboard'
+    t =   817.97s         Find the Application 'com.apple.springboard'
+    t =   818.43s     Wait for com.apple.springboard to idle
+【文房】 app 簡報：開好了，21 秒，檔名 提案簡報.pptx
+    t =   860.60s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (327.7, 642.0)
+    t =   860.61s     Wait for com.apple.springboard to idle
+    t =   860.62s     Find the Application 'com.apple.springboard'
+    t =   860.74s     Check for interrupting elements affecting " " Application
+    t =   860.76s         Wait for com.apple.webapp to idle
+    t =   864.12s     Synthesize event
+    t =   864.13s         Find the Application 'com.apple.springboard'
+    t =   864.24s         Find the Application 'com.apple.springboard'
+    t =   864.38s         Find the Application 'com.apple.springboard'
+    t =   864.82s     Wait for com.apple.springboard to idle
+【文房】 app 簡報文字點一下：鍵盤有跳出來（371）
+    t =   894.68s Find the Keyboard (First Match)
+    t =   896.05s     Find the Keyboard (First Match) (retry 1)
+    t =   897.59s     Find the Keyboard (First Match) (retry 2)
+【文房】 找不到鍵盤
+    t =   911.33s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (44.0, 47.0)
+    t =   911.35s     Wait for com.apple.springboard to idle
+    t =   911.55s     Find the Application 'com.apple.springboard'
+    t =   911.74s     Check for interrupting elements affecting " " Application
+    t =   911.77s         Wait for com.apple.webapp to idle
+    t =   912.23s     Synthesize event
+    t =   912.24s         Find the Application 'com.apple.springboard'
+    t =   912.36s         Find the Application 'com.apple.springboard'
+    t =   912.59s         Find the Application 'com.apple.springboard'
+    t =   913.09s     Wait for com.apple.springboard to idle
+    t =   929.12s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (204.0, 250.0)
+    t =   929.12s     Wait for com.apple.springboard to idle
+    t =   929.13s     Find the Application 'com.apple.springboard'
+    t =   929.31s     Check for interrupting elements affecting " " Application
+    t =   929.34s         Wait for com.apple.webapp to idle
+    t =   929.80s     Synthesize event
+    t =   929.81s         Find the Application 'com.apple.springboard'
+    t =   929.95s         Find the Application 'com.apple.springboard'
+    t =   930.31s         Find the Application 'com.apple.springboard'
+    t =   930.98s     Wait for com.apple.springboard to idle
+    t =   948.85s Requesting snapshot of accessibility hierarchy for app with pid 27284
+    t =   959.50s Requesting snapshot of accessibility hierarchy for app with pid 27284
+    t =   960.56s Waiting 15.0s for Any (First Match) to exist
+    t =   961.57s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   961.57s         Checking existence of `Any (First Match)`
+    t =   962.30s         Capturing element debug description
+    t =   962.61s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   962.61s         Checking existence of `Any (First Match)`
+    t =   963.23s         Capturing element debug description
+    t =   963.63s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   963.63s         Checking existence of `Any (First Match)`
+    t =   964.28s         Capturing element debug description
+    t =   964.56s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   964.57s         Checking existence of `Any (First Match)`
+    t =   965.20s         Capturing element debug description
+    t =   965.63s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   965.63s         Checking existence of `Any (First Match)`
+    t =   966.38s         Capturing element debug description
+    t =   966.57s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   966.57s         Checking existence of `Any (First Match)`
+    t =   967.34s         Capturing element debug description
+    t =   967.63s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   967.63s         Checking existence of `Any (First Match)`
+    t =   968.20s         Capturing element debug description
+    t =   968.61s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   968.61s         Checking existence of `Any (First Match)`
+    t =   969.19s         Capturing element debug description
+    t =   969.70s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   969.71s         Checking existence of `Any (First Match)`
+    t =   970.48s         Capturing element debug description
+    t =   970.57s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   970.57s         Checking existence of `Any (First Match)`
+    t =   971.30s         Capturing element debug description
+    t =   971.61s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   971.62s         Checking existence of `Any (First Match)`
+    t =   972.33s         Capturing element debug description
+    t =   972.61s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   972.61s         Checking existence of `Any (First Match)`
+    t =   973.27s         Capturing element debug description
+    t =   973.86s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   973.93s         Checking existence of `Any (First Match)`
+    t =   975.06s         Capturing element debug description
+    t =   975.57s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   975.61s         Checking existence of `Any (First Match)`
+    t =   975.84s         Capturing element debug description
+    t =   975.85s     Checking existence of `Any (First Match)`
+    t =   976.84s Collecting debug information to assist test failure triage
+    t =   976.84s     Requesting snapshot of accessibility hierarchy for app with pid 27284
+    t =   978.16s Waiting 5.0s for Any (First Match) to exist
+    t =   979.18s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   979.19s         Checking existence of `Any (First Match)`
+    t =   979.76s         Capturing element debug description
+    t =   980.16s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   980.17s         Checking existence of `Any (First Match)`
+    t =   980.78s         Capturing element debug description
+    t =   981.19s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   981.19s         Checking existence of `Any (First Match)`
+    t =   982.10s         Capturing element debug description
+    t =   982.18s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   982.18s         Checking existence of `Any (First Match)`
+    t =   982.76s         Capturing element debug description
+    t =   983.18s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   983.18s         Checking existence of `Any (First Match)`
+    t =   983.42s         Capturing element debug description
+    t =   983.43s     Checking existence of `Any (First Match)`
+    t =   984.57s Collecting debug information to assist test failure triage
+    t =   984.57s     Requesting snapshot of accessibility hierarchy for app with pid 27284
+【文房】 找不到「瀏覽」
+【文房】 app 從檔案打開：沒開好，120 秒，檔名 
+    t =  1116.41s Waiting 4.0s for Any (First Match) to exist
+    t =  1117.43s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =  1117.43s         Checking existence of `Any (First Match)`
+    t =  1117.90s Find the Any (First Match)
+    t =  1118.49s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (809.5, 400.0)
+    t =  1118.49s     Wait for com.apple.springboard to idle
+    t =  1118.50s     Find the Application 'com.apple.springboard'
+    t =  1118.61s     Check for interrupting elements affecting " " Application
+    t =  1118.63s         Wait for com.apple.webapp to idle
+    t =  1119.16s     Synthesize event
+    t =  1119.17s         Find the Application 'com.apple.springboard'
+    t =  1119.25s         Find the Application 'com.apple.springboard'
+    t =  1119.37s         Find the Application 'com.apple.springboard'
+    t =  1119.78s     Wait for com.apple.springboard to idle
+2026-12-30 15:49:19.419591+0000 Try-Runner[19827:138242] [connection] nw_socket_handle_socket_event [C1.1.1:2] Socket SO_ERROR [61: Connection refused]
+2026-12-30 15:49:19.422288+0000 Try-Runner[19827:138242] [connection] nw_endpoint_flow_failed_with_error [C1.1.1 ::1.8811 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+    t =  1123.12s Terminate com.apple.webapp:27284
+    t =  1130.16s Pressing Home button
+    t =  1132.64s Waiting 4.0s for "文房" Icon to exist
+    t =  1133.67s     Checking `Expect predicate `existsNoRetry == 1` for object "文房" Icon`
+    t =  1133.67s         Checking existence of `"文房" Icon`
+    t =  1134.13s Find the "文房" Icon
+    t =  1134.70s Find the "文房" Icon
+    t =  1163.22s Find the "文房" Icon
+    t =  1163.49s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (653.5, 1304.5)
+    t =  1163.50s     Wait for com.apple.springboard to idle
+    t =  1163.51s     Find the Application 'com.apple.springboard'
+    t =  1170.85s     Check for interrupting elements affecting " " Application
+    t =  1170.90s         Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =  1171.43s     Synthesize event
+    t =  1171.46s         Find the Application 'com.apple.springboard'
+    t =  1171.75s         Find the Application 'com.apple.springboard'
+    t =  1172.11s         Find the Application 'com.apple.springboard'
+    t =  1173.34s     Wait for com.apple.springboard to idle
+    t =  1201.97s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (444.0, 250.0)
+    t =  1201.97s     Wait for com.apple.springboard to idle
+    t =  1201.98s     Find the Application 'com.apple.springboard'
+    t =  1202.11s     Check for interrupting elements affecting " " Application
+    t =  1202.13s         Wait for com.apple.webapp to idle
+    t =  1202.64s     Synthesize event
+    t =  1202.65s         Find the Application 'com.apple.springboard'
+    t =  1202.79s         Find the Application 'com.apple.springboard'
+    t =  1202.93s         Find the Application 'com.apple.springboard'
+    t =  1203.84s     Wait for com.apple.springboard to idle
+【文房】 離線 新文件：開好了，13 秒，檔名 未命名文件 2.docx
+    t =  1237.17s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (409.6, 614.7)
+    t =  1237.17s     Wait for com.apple.springboard to idle
+    t =  1237.19s     Find the Application 'com.apple.springboard'
+    t =  1237.30s     Check for interrupting elements affecting " " Application
+    t =  1237.32s         Wait for com.apple.webapp to idle
+    t =  1238.31s     Synthesize event
+    t =  1238.32s         Find the Application 'com.apple.springboard'
+    t =  1238.44s         Find the Application 'com.apple.springboard'
+    t =  1238.64s         Find the Application 'com.apple.springboard'
+    t =  1239.24s     Wait for com.apple.springboard to idle
+【文房】 離線 文件點一下：鍵盤沒有跳出來（0）
+    t =  1246.87s Find the Keyboard (First Match)
+    t =  1248.26s     Find the Keyboard (First Match) (retry 1)
+    t =  1249.59s     Find the Keyboard (First Match) (retry 2)
+【文房】 找不到鍵盤
+    t =  1253.67s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (44.0, 47.0)
+    t =  1253.67s     Wait for com.apple.springboard to idle
+    t =  1253.68s     Find the Application 'com.apple.springboard'
+    t =  1253.81s     Check for interrupting elements affecting " " Application
+    t =  1253.85s         Wait for com.apple.webapp to idle
+    t =  1254.44s     Synthesize event
+    t =  1254.45s         Find the Application 'com.apple.springboard'
+    t =  1254.62s         Find the Application 'com.apple.springboard'
+    t =  1254.91s         Find the Application 'com.apple.springboard'
+    t =  1256.08s     Wait for com.apple.springboard to idle
+【文房】 做完了
+    t =  1262.24s Tear Down
+Test Case '-[Try.Try testAll]' passed (1264.122 seconds).
+Test Suite 'Try' passed at 2026-12-30 15:51:41.286.
+	 Executed 1 test, with 0 failures (0 unexpected) in 1264.122 (1264.153) seconds
+Test Suite 'Try.xctest' passed at 2026-12-30 15:51:41.293.
+	 Executed 1 test, with 0 failures (0 unexpected) in 1264.122 (1264.161) seconds
+Test Suite 'All tests' passed at 2026-12-30 15:51:41.299.
+	 Executed 1 test, with 0 failures (0 unexpected) in 1264.122 (1264.168) seconds
+2026-12-30 15:51:43.954 xcodebuild[17209:58885] [MT] IDETestOperationsObserverDebug: 1332.416 elapsed -- Testing started completed.
+2026-12-30 15:51:43.954 xcodebuild[17209:58885] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 15:51:43.954 xcodebuild[17209:58885] [MT] IDETestOperationsObserverDebug: 1332.416 sec, +1332.415 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/dd/Logs/Test/Test-Try-2026.12.30_15-29-20-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

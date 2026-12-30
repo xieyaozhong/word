@@ -1,0 +1,376 @@
+15:20:25.528 safari vv-resize inner=1024x1280 client=1280 vv=1024x1280@0 scale=1.00 scrollY=0 desk=0,0 frame=undefined active=BODY/undefined#undefined typing=
+15:20:32.339 safari safe-area 0px 0px 20px canShare=true
+15:20:32.179 safari load inner=1024x1280 client=1280 vv=1024x1280@0 scale=1.00 scrollY=0 desk=0,0 frame=undefined active=BODY/undefined#undefined typing=keeps
+15:20:32.191 safari UA Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Safari/605.1.15
+15:20:33.679 SW 啟動
+15:20:41.753 SW 看有沒有新版
+15:20:48.971 safari 首頁 warn：【步驟】載入備用的 word
+15:20:54.343 safari 首頁 warn：【步驟】備用的好了
+15:30:58.589 safari 首頁 touchstart DIV#home 
+15:30:58.643 safari 首頁 touchend DIV#home 
+15:31:16.965 safari 首頁 錯誤：Script error. :0
+15:32:41.783 safari vv-resize inner=1024x1280 client=1280 vv=1024x844@0 scale=1.00 scrollY=0 desk=0,1280 frame=1236 active=BODY/BODY# typing=keeps
+15:32:43.144 safari vv-resize inner=1024x1280 client=1280 vv=1024x877@0 scale=1.00 scrollY=0 desk=0,1280 frame=1236 active=BODY/BODY# typing=keeps
+15:32:50.623 safari vv-resize inner=1024x1280 client=1280 vv=1024x1280@0 scale=1.00 scrollY=0 desk=0,1280 frame=1236 active=BODY/BODY# typing=keeps
+15:35:08.921 app vv-resize inner=1024x1334 client=1334 vv=1024x1334@0 scale=1.00 scrollY=0 desk=0,0 frame=undefined active=BODY/undefined#undefined typing=
+15:35:09.355 app resize inner=1024x1334 client=1334 vv=1024x1334@0 scale=1.00 scrollY=0 desk=0,0 frame=undefined active=BODY/undefined#undefined typing=keeps
+15:35:11.938 app load inner=1024x1334 client=1334 vv=1024x1334@0 scale=1.00 scrollY=0 desk=0,0 frame=undefined active=BODY/undefined#undefined typing=keeps
+15:35:11.943 app safe-area 32px 0px 20px canShare=true
+15:35:11.939 app UA Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Safari/605.1.15
+15:35:12.515 SW 啟動
+15:35:13.510 app 首頁 touchstart DIV#home 
+15:35:13.527 app 首頁 touchend DIV#home 
+15:35:20.628 SW 看有沒有新版
+15:35:31.331 app 首頁 warn：【步驟】載入備用的 word
+15:35:35.029 app 首頁 warn：【步驟】備用的好了
+15:36:37.439 app 首頁 warn：【心跳】隔了 3449
+15:36:40.165 app 首頁 warn：【心跳】隔了 2725
+15:37:07.433 app 首頁 touchstart path# 
+15:37:08.922 app 首頁 warn：【步驟】按下 blank.docx controller=activated
+15:37:09.743 app 首頁 warn：【步驟】範本有回應 200
+15:37:09.784 app 首頁 warn：【步驟】用備用的 started=true
+15:37:08.918 app 首頁 click path# 
+15:37:09.631 SW 給 templates/blank.docx.bin.gz 200
+15:37:08.913 app 首頁 mousedown path# 
+15:37:09.776 app 首頁 warn：【步驟】可以載入編輯器
+15:37:08.082 app 首頁 touchend path# 
+15:37:08.993 SW 要 templates/blank.docx.bin.gz
+15:37:09.758 app 首頁 warn：【步驟】範本 150310
+15:37:09.768 app 首頁 warn：【步驟】檔名 未命名文件.docx
+15:37:15.821 app 首頁 warn：【心跳】隔了 6759
+15:37:16.594 app 編輯器 focusin DIV#editor_sdk 
+15:37:27.849 app 編輯器 focusout DIV#editor_sdk 
+15:37:28.801 app 編輯器 focusin TEXTAREA#area_id 
+15:37:29.377 app 首頁 warn：【步驟】開好了
+15:37:29.393 app 編輯器 focusout TEXTAREA#area_id 
+15:37:29.547 app 首頁 warn：【心跳】隔了 12728
+15:37:40.352 app 編輯器 selectionchange None undefined# active=
+15:37:40.596 app 首頁 warn：【心跳】隔了 11043
+15:37:45.023 app 首頁 warn：【心跳】隔了 4425
+15:37:49.439 app 編輯器 focusin DIV#editor_sdk 
+15:38:15.779 app 編輯器 focusout DIV#editor_sdk 
+15:38:15.936 app 編輯器 click CANVAS#id_viewer_overlay 
+15:38:15.785 app 編輯器 touchstart CANVAS#id_viewer_overlay 
+15:38:15.895 app 編輯器 touchend CANVAS#id_viewer_overlay 
+15:38:15.938 app 編輯器 focusout DIV#editor_sdk 
+15:38:16.042 app 編輯器 focusin TEXTAREA#area_id 
+15:38:22.367 app vv-resize inner=1024x1334 client=1334 vv=1024x963@0 scale=1.00 scrollY=0 desk=0,1334 frame=1272 active=IFRAME/TEXTAREA#area_id typing=keeps
+15:38:46.558 app 編輯器 keydown #area_id  "ㄋ" code=229 composing=false value=""
+15:38:46.895 app 編輯器 compositionstart #area_id  "" code= composing=undefined value=""
+15:38:46.938 app 編輯器 compositionupdate #area_id  "ㄋ" code= composing=undefined value=""
+15:38:47.117 app 編輯器 input #area_id insertCompositionText "ㄋ" code= composing=true value="ㄋ"
+15:38:46.953 app 編輯器 beforeinput #area_id insertCompositionText "ㄋ" code= composing=true value=""
+15:38:49.417 app 編輯器 selectionchange Caret DIV#area_id_parent active=area_id
+15:38:49.607 app 首頁 warn：【心跳】隔了 2933
+15:38:51.664 app 編輯器 input #area_id insertCompositionText "ㄋㄧ" code= composing=true value="ㄋㄧ"
+15:38:51.654 app 編輯器 compositionupdate #area_id  "ㄋㄧ" code= composing=undefined value="ㄋ"
+15:38:51.670 app 編輯器 selectionchange Caret DIV#area_id_parent active=area_id
+15:38:51.642 app 編輯器 keydown #area_id  "ㄧ" code=229 composing=true value="ㄋ"
+15:38:51.661 app 編輯器 beforeinput #area_id insertCompositionText "ㄋㄧ" code= composing=true value="ㄋ"
+15:38:53.966 app 編輯器 keydown #area_id  "ˇ" code=229 composing=true value="ㄋㄧ"
+15:38:54.146 app 編輯器 selectionchange Caret DIV#area_id_parent active=area_id
+15:38:54.024 app 編輯器 beforeinput #area_id insertCompositionText "ㄋㄧˇ" code= composing=true value="ㄋㄧ"
+15:38:54.025 app 編輯器 input #area_id insertCompositionText "ㄋㄧˇ" code= composing=true value="ㄋㄧˇ"
+15:38:54.011 app 編輯器 compositionupdate #area_id  "ㄋㄧˇ" code= composing=undefined value="ㄋㄧ"
+15:38:56.541 app 編輯器 keydown #area_id  "ㄏ" code=229 composing=true value="ㄋㄧˇ"
+15:38:56.564 app 編輯器 beforeinput #area_id insertCompositionText "ㄋㄧˇㄏ" code= composing=true value="ㄋㄧˇ"
+15:38:56.565 app 編輯器 input #area_id insertCompositionText "ㄋㄧˇㄏ" code= composing=true value="ㄋㄧˇㄏ"
+15:38:56.575 app 編輯器 selectionchange Caret DIV#area_id_parent active=area_id
+15:38:56.560 app 編輯器 compositionupdate #area_id  "ㄋㄧˇㄏ" code= composing=undefined value="ㄋㄧˇ"
+15:38:59.225 app 編輯器 keydown #area_id  "ㄠ" code=229 composing=true value="ㄋㄧˇㄏ"
+15:38:59.229 app 編輯器 compositionupdate #area_id  "ㄋㄧˇㄏㄠ" code= composing=undefined value="ㄋㄧˇㄏ"
+15:38:59.233 app 編輯器 beforeinput #area_id insertCompositionText "ㄋㄧˇㄏㄠ" code= composing=true value="ㄋㄧˇㄏ"
+15:38:59.234 app 編輯器 input #area_id insertCompositionText "ㄋㄧˇㄏㄠ" code= composing=true value="ㄋㄧˇㄏㄠ"
+15:38:59.244 app 編輯器 selectionchange Caret DIV#area_id_parent active=area_id
+15:39:01.742 app 編輯器 keydown #area_id  "ˇ" code=229 composing=true value="ㄋㄧˇㄏㄠ"
+15:39:01.759 app 編輯器 input #area_id insertCompositionText "ㄋㄧˇㄏㄠˇ" code= composing=true value="ㄋㄧˇㄏㄠˇ"
+15:39:01.758 app 編輯器 beforeinput #area_id insertCompositionText "ㄋㄧˇㄏㄠˇ" code= composing=true value="ㄋㄧˇㄏㄠ"
+15:39:01.770 app 編輯器 selectionchange Caret DIV#area_id_parent active=area_id
+15:39:01.753 app 編輯器 compositionupdate #area_id  "ㄋㄧˇㄏㄠˇ" code= composing=undefined value="ㄋㄧˇㄏㄠ"
+15:39:24.098 app 編輯器 compositionupdate #area_id  "ㄋㄧˇㄏㄠˇ" code= composing=undefined value="ㄋㄧˇㄏㄠˇ"
+15:39:24.137 app 編輯器 input #area_id insertFromComposition "ㄋㄧˇㄏㄠˇ" code= composing=true value="ㄋㄧˇㄏㄠˇ"
+15:39:24.125 app 編輯器 input #area_id deleteCompositionText null code= composing=true value=""
+15:39:24.135 app 編輯器 beforeinput #area_id insertFromComposition "ㄋㄧˇㄏㄠˇ" code= composing=true value=""
+15:39:24.107 app 編輯器 beforeinput #area_id insertCompositionText "ㄋㄧˇㄏㄠˇ" code= composing=true value="ㄋㄧˇㄏㄠˇ"
+15:39:24.148 app 編輯器 compositionend #area_id  "ㄋㄧˇㄏㄠˇ" code= composing=undefined value="ㄋㄧˇㄏㄠˇ"
+15:39:24.109 app 編輯器 input #area_id insertCompositionText "ㄋㄧˇㄏㄠˇ" code= composing=true value="ㄋㄧˇㄏㄠˇ"
+15:39:24.168 app 編輯器 selectionchange Caret DIV#area_id_parent active=area_id
+15:39:24.118 app 編輯器 beforeinput #area_id deleteCompositionText null code= composing=true value="ㄋㄧˇㄏㄠˇ"
+15:39:41.613 app 編輯器 focusout TEXTAREA#area_id 
+15:39:41.615 app 首頁 touchstart BUTTON#save-as 
+15:39:42.041 app 首頁 focusin BUTTON# 
+15:39:41.615 app 編輯器 selectionchange None undefined# active=
+15:39:41.986 app 首頁 touchend BUTTON#save-as 
+15:39:42.030 app 首頁 mousedown BUTTON#save-as 
+15:39:42.048 app vv-resize inner=1024x1334 client=1334 vv=1024x1334@0 scale=1.00 scrollY=0 desk=0,963 frame=901 active=BUTTON/BODY# typing=keeps typing
+15:39:42.031 app 首頁 click BUTTON#save-as 
+15:40:05.905 app 首頁 touchstart BUTTON# 
+15:40:05.992 app 首頁 click BUTTON# 
+15:40:06.063 app 轉檔開始 Editor.bin → output.docx
+15:40:05.986 app 首頁 touchend BUTTON# 
+15:40:05.992 app 首頁 focusout BUTTON# 
+15:40:05.991 app 首頁 mousedown BUTTON# 
+15:40:07.642 app 轉檔好了 output.docx 1.6 秒 output.docx:39965
+15:40:07.747 app 分享 未命名文件.docx 39965
+15:41:32.828 app resize inner=1366x1024 client=992 vv=1366x1024@0 scale=1.00 scrollY=0 desk=0,1334 frame=1272 active=BODY/BODY# typing=keeps
+15:41:32.830 app vv-resize inner=1366x1024 client=992 vv=1366x1024@0 scale=1.00 scrollY=0 desk=0,1334 frame=1272 active=BODY/BODY# typing=keeps
+15:41:33.116 app vv-scroll inner=1366x1024 client=992 vv=1366x1024@0 scale=1.00 scrollY=0 desk=0,1334 frame=1272 active=BODY/BODY# typing=keeps
+15:41:44.122 app vv-resize inner=1024x1024 client=992 vv=1024x1024@0 scale=1.00 scrollY=0 desk=0,1334 frame=1272 active=BODY/BODY# typing=keeps
+15:41:46.254 app vv-resize inner=1366x992 client=992 vv=1366x992@0 scale=1.00 scrollY=0 desk=0,992 frame=930 active=BODY/BODY# typing=keeps
+15:41:58.295 app resize inner=1024x1366 client=1334 vv=1024x1366@0 scale=1.00 scrollY=0 desk=0,1366 frame=1304 active=BODY/BODY# typing=keeps
+15:41:58.296 app vv-resize inner=1024x1366 client=1334 vv=1024x1366@0 scale=1.00 scrollY=0 desk=0,1366 frame=1304 active=BODY/BODY# typing=keeps
+15:41:58.338 app vv-scroll inner=1024x1366 client=1334 vv=1024x1366@0 scale=1.00 scrollY=0 desk=0,1366 frame=1304 active=BODY/BODY# typing=keeps
+15:42:03.501 app vv-resize inner=1024x1334 client=1334 vv=1024x1334@0 scale=1.00 scrollY=0 desk=0,1334 frame=1272 active=BODY/BODY# typing=keeps
+15:42:19.979 app 首頁 touchstart svg# 
+15:42:20.016 app 首頁 touchend svg# 
+15:42:20.399 app 首頁 mousedown svg# 
+15:42:20.400 app 首頁 click svg# 
+15:42:21.654 app 首頁 warn：【步驟】載入備用的 word
+15:42:22.007 app vv-resize inner=1024x1359 client=1334 vv=1024x1359@0 scale=1.00 scrollY=0 desk=0,1359 frame=1297 active=BODY/BODY# typing=keeps
+15:42:22.625 app 首頁 warn：【步驟】備用的好了
+15:42:29.675 app 首頁 touchstart svg# 
+15:42:29.736 app 首頁 touchend svg# 
+15:42:29.845 app 首頁 mousedown svg# 
+15:42:29.851 app 首頁 click svg# 
+15:42:29.853 app 首頁 warn：【步驟】按下 blank.xlsx controller=activated
+15:42:29.930 SW 要 templates/blank.xlsx.bin.gz
+15:42:29.941 SW 給 templates/blank.xlsx.bin.gz 200
+15:42:30.077 app 首頁 warn：【步驟】範本有回應 200
+15:42:30.096 app 首頁 warn：【步驟】可以載入編輯器
+15:42:30.085 app 首頁 warn：【步驟】範本 6672
+15:42:30.410 app vv-resize inner=1024x1334 client=1334 vv=1024x1334@0 scale=1.00 scrollY=0 desk=0,1334 frame=1272 active=BODY/undefined#undefined typing=keeps
+15:42:30.094 app 首頁 warn：【步驟】檔名 未命名試算表.xlsx
+15:42:37.271 app 編輯器 focusin DIV#editor_sdk 
+15:42:40.340 app 編輯器 focusin TEXTAREA#area_id 
+15:42:40.146 app 編輯器 focusout DIV#editor_sdk 
+15:42:44.586 app 首頁 warn：【步驟】開好了
+15:42:44.856 app 編輯器 focusin DIV#editor_sdk 
+15:42:44.255 app vv-resize inner=1024x1334 client=1334 vv=1024x963@0 scale=1.00 scrollY=0 desk=0,1334 frame=1272 active=IFRAME/TEXTAREA#area_id typing=keeps
+15:42:44.825 app 首頁 warn：【心跳】隔了 5215
+15:42:44.632 app 編輯器 focusout TEXTAREA#area_id 
+15:42:45.358 app 編輯器 selectionchange None undefined# active=editor_sdk
+15:42:48.865 app vv-resize inner=1024x1334 client=1334 vv=1024x1334@0 scale=1.00 scrollY=0 desk=0,963 frame=901 active=IFRAME/DIV#editor_sdk typing=keeps typing
+15:44:10.198 app 首頁 touchstart svg# 
+15:44:10.251 app 首頁 touchend svg# 
+15:44:10.357 app 首頁 mousedown svg# 
+15:44:10.358 app 編輯器 focusout DIV#editor_sdk 
+15:44:10.361 app 首頁 click svg# 
+15:44:11.599 app 首頁 warn：【步驟】載入備用的 cell
+15:44:12.784 app 首頁 warn：【步驟】備用的好了
+15:44:15.268 app 首頁 touchstart IMG# 
+15:44:15.334 app 首頁 touchend IMG# 
+15:44:16.528 app 分享 AbortError Abort due to cancellation of share.
+15:44:16.556 app 首頁 mousedown IMG# 
+15:44:16.557 app 首頁 click IMG# 
+15:44:16.558 app 首頁 warn：【步驟】按下 pitch.pptx controller=activated
+15:44:16.583 SW 要 templates/pitch.pptx.bin.gz
+15:44:16.591 SW 給 templates/pitch.pptx.bin.gz 200
+15:44:16.756 app 首頁 warn：【步驟】檔名 提案簡報.pptx
+15:44:16.602 app 首頁 warn：【步驟】範本有回應 200
+15:44:16.757 app 首頁 warn：【步驟】可以載入編輯器
+15:44:16.604 app 首頁 warn：【步驟】範本 79254
+15:44:22.192 app 編輯器 focusin DIV#editor_sdk 
+15:44:33.186 app 編輯器 focusout DIV#editor_sdk 
+15:44:37.014 app 首頁 warn：【心跳】隔了 3578
+15:44:33.318 app 編輯器 focusin TEXTAREA#area_id 
+15:44:36.902 app 編輯器 selectionchange None undefined# active=
+15:44:37.017 app 編輯器 focusin DIV#editor_sdk 
+15:44:33.544 app 首頁 warn：【步驟】開好了
+15:44:33.436 app 首頁 warn：【心跳】隔了 7554
+15:44:33.551 app 編輯器 focusout TEXTAREA#area_id 
+15:44:40.619 app 首頁 warn：【心跳】隔了 3605
+15:44:56.961 app 首頁 warn：【心跳】隔了 2663
+15:45:00.989 app 首頁 warn：【心跳】隔了 4028
+15:45:01.707 app 編輯器 focusout DIV#editor_sdk 
+15:45:01.718 app 編輯器 touchstart CANVAS#id_viewer_overlay 
+15:45:01.788 app 編輯器 touchend CANVAS#id_viewer_overlay 
+15:45:01.829 app 編輯器 click CANVAS#id_viewer_overlay 
+15:45:01.831 app 編輯器 focusout DIV#editor_sdk 
+15:45:01.944 app 編輯器 focusin TEXTAREA#area_id 
+15:45:04.134 app vv-resize inner=1024x1334 client=1334 vv=1024x963@0 scale=1.00 scrollY=0 desk=0,1334 frame=1272 active=IFRAME/TEXTAREA#area_id typing=keeps
+15:45:11.260 app vv-resize inner=1024x1334 client=1334 vv=1024x1334@0 scale=1.00 scrollY=0 desk=0,963 frame=901 active=IFRAME/TEXTAREA#area_id typing=keeps typing
+15:45:50.116 app 編輯器 focusout TEXTAREA#area_id 
+15:45:50.122 app 首頁 touchstart svg# 
+15:45:50.128 app 首頁 touchend svg# 
+15:45:50.129 app 編輯器 selectionchange None undefined# active=
+15:45:50.619 app 首頁 mousedown svg# 
+15:45:50.621 app 首頁 click svg# 
+15:45:51.887 app 首頁 warn：【步驟】載入備用的 slide
+15:45:52.841 app 首頁 warn：【步驟】備用的好了
+15:46:07.637 app 首頁 touchstart svg# 
+15:46:07.727 app 首頁 touchend svg# 
+15:46:07.766 app 首頁 mousedown svg# 
+15:46:07.769 app 首頁 click svg# 
+15:46:07.777 app 首頁 click INPUT# 
+15:49:18.958 app vv-resize inner=1024x1334 client=1334 vv=1024x999@0 scale=1.00 scrollY=0 desk=0,1334 frame=1272 active=BODY/BODY# typing=keeps
+---- 15:49:20 關掉網站 ----
+15:50:20 離線時想抓 /word/
+15:50:20 離線時想抓 /word/
+15:50:20 離線時想抓 /word/
+15:50:20 離線時想抓 /word/
+15:50:20.374 SW 啟動
+15:50:20.386 SW 看有沒有新版
+15:50:22 離線時想抓 /word/
+15:50:23 離線時想抓 /word/
+15:50:23.393 app vv-resize inner=1024x1366 client=1366 vv=1024x1366@0 scale=1.00 scrollY=0 desk=0,0 frame=undefined active=BODY/undefined#undefined typing=
+15:50:24 離線時想抓 /word/manifest.webmanifest
+15:50:24.072 app load inner=1024x1366 client=1334 vv=1024x1366@0 scale=1.00 scrollY=0 desk=0,0 frame=undefined active=BODY/undefined#undefined typing=keeps
+15:50:24 離線時想抓 /word/sw-engine.js
+15:50:24 離線時想抓 /word/app/main.js
+15:50:24 離線時想抓 /word/app/editor.js
+15:50:24.013 app resize inner=1024x1366 client=1334 vv=1024x1366@0 scale=1.00 scrollY=0 desk=0,0 frame=undefined active=BODY/undefined#undefined typing=keeps
+15:50:24 離線時想抓 /word/app/app.css
+15:50:24 離線時想抓 /word/app/home.js
+15:50:24.017 app vv-resize inner=1024x1366 client=1334 vv=1024x1366@0 scale=1.00 scrollY=0 desk=0,0 frame=undefined active=BODY/undefined#undefined typing=keeps
+15:50:24.073 app safe-area 32px 0px 20px canShare=true
+15:50:25 離線時想抓 /word/app/server.js
+15:50:24.072 app UA Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Safari/605.1.15
+15:50:25 離線時想抓 /word/app/convert.js
+15:50:25 離線時想抓 /word/sw-engine.js
+15:50:25 離線時想抓 /word/app/convert.worker.js
+15:50:25 離線時想抓 /word/app/main.js
+15:50:25 離線時想抓 /word/app/files.js
+15:50:25 離線時想抓 /word/app/formats.js
+15:50:25 離線時想抓 /word/app/store.js
+15:50:25 離線時想抓 /word/app/ui.js
+15:50:24.161 app vv-resize inner=1024x1334 client=1334 vv=1024x1334@0 scale=1.00 scrollY=0 desk=0,0 frame=undefined active=BODY/undefined#undefined typing=keeps
+15:50:25 離線時想抓 /word/app/settings.js
+15:50:25 離線時想抓 /word/app/convert.worker.js
+15:50:25 離線時想抓 /word/app/engine-id.js
+15:50:25 離線時想抓 /word/app/main.js
+15:50:25 離線時想抓 /word/app/screen.js
+15:50:25 離線時想抓 /word/app/install.js
+15:50:25 離線時想抓 /word/app/ui.js
+15:50:25 離線時想抓 /word/icons/icon.svg
+15:50:25 離線時想抓 /word/icons/icon-192.png
+15:50:25 離線時想抓 /word/app/settings.js
+15:50:25 離線時想抓 /word/icons/file-word.svg
+15:50:25 離線時想抓 /word/icons/file-cell.svg
+15:50:25 離線時想抓 /word/icons/file-slide.svg
+15:50:25 離線時想抓 /word/app/install.js
+15:50:25 離線時想抓 /word/icons/file-pdf.svg
+15:50:25 離線時想抓 /word/templates/blank.docx.bin.gz
+15:50:25 離線時想抓 /word/templates/blank.xlsx.bin.gz
+15:50:25 離線時想抓 /word/templates/blank.pptx.bin.gz
+15:50:25 離線時想抓 /word/icons/file-slide.svg
+15:50:25 離線時想抓 /word/templates/minutes.docx.bin.gz
+15:50:25 離線時想抓 /word/icons/file-pdf.svg
+15:50:25 離線時想抓 /word/templates/memo.docx.bin.gz
+15:50:25 離線時想抓 /word/templates/resume.docx.bin.gz
+15:50:25 離線時想抓 /word/templates/blank.pptx.bin.gz
+15:50:25 離線時想抓 /word/templates/quote.xlsx.bin.gz
+15:50:25 離線時想抓 /word/templates/budget.xlsx.bin.gz
+15:50:26 離線時想抓 /word/templates/minutes.docx.bin.gz
+15:50:26 離線時想抓 /word/templates/resume.docx.bin.gz
+15:50:26 離線時想抓 /word/templates/minutes.webp
+15:50:26 離線時想抓 /word/templates/blank.pptx.bin.gz
+15:50:26 離線時想抓 /word/templates/pitch.pptx.bin.gz
+15:50:26 離線時想抓 /word/templates/memo.webp
+15:50:26 離線時想抓 /word/templates/resume.webp
+15:50:26 離線時想抓 /word/templates/resume.docx.bin.gz
+15:50:26 離線時想抓 /word/templates/quote.webp
+15:50:26 離線時想抓 /word/templates/minutes.webp
+15:50:26 離線時想抓 /word/templates/budget.webp
+15:50:26 離線時想抓 /word/templates/pitch.webp
+15:50:23.555 SW 要 templates/minutes.webp
+15:50:23.560 SW 給 templates/minutes.webp 200
+15:50:23.564 SW 要 templates/memo.webp
+15:50:23.570 SW 要 templates/resume.webp
+15:50:23.574 SW 要 templates/quote.webp
+15:50:23.582 SW 要 templates/budget.webp
+15:50:23.592 SW 要 templates/pitch.webp
+15:50:23.598 SW 給 templates/resume.webp 200
+15:50:23.573 SW 給 templates/memo.webp 200
+15:50:23.982 SW 給 templates/quote.webp 200
+15:50:23.990 SW 給 templates/budget.webp 200
+15:50:23.995 SW 給 templates/pitch.webp 200
+15:50:26 離線時想抓 /word/
+15:50:26 離線時想抓 /word/sw.js
+15:50:26 離線時想抓 /word/manifest.webmanifest
+15:50:26 離線時想抓 /word/app/home.js
+15:50:26 離線時想抓 /word/app/app.css
+15:50:26 離線時想抓 /word/app/editor.js
+15:50:26 離線時想抓 /word/app/server.js
+15:50:26 離線時想抓 /word/
+15:50:26 離線時想抓 /word/app/convert.js
+15:50:26 離線時想抓 /word/sw.js
+15:50:26 離線時想抓 /word/sw-engine.js
+15:50:26 離線時想抓 /word/app/files.js
+15:50:27 離線時想抓 /word/app/formats.js
+15:50:27 離線時想抓 /word/app/server.js
+15:50:27 離線時想抓 /word/app/store.js
+15:50:27 離線時想抓 /word/app/convert.js
+15:50:27 離線時想抓 /word/app/files.js
+15:50:27 離線時想抓 /word/app/engine-id.js
+15:50:27 離線時想抓 /word/app/main.js
+15:50:27 離線時想抓 /word/app/screen.js
+15:50:27 離線時想抓 /word/app/ui.js
+15:50:27 離線時想抓 /word/icons/icon.svg
+15:50:27 離線時想抓 /word/icons/icon-192.png
+15:50:27 離線時想抓 /word/icons/file-word.svg
+15:50:27 離線時想抓 /word/icons/file-cell.svg
+15:50:27 離線時想抓 /word/app/install.js
+15:50:27 離線時想抓 /word/templates/blank.docx.bin.gz
+15:50:27 離線時想抓 /word/templates/blank.xlsx.bin.gz
+15:50:27 離線時想抓 /word/icons/file-slide.svg
+15:50:27 離線時想抓 /word/icons/file-pdf.svg
+15:50:27 離線時想抓 /word/templates/memo.docx.bin.gz
+15:50:27 離線時想抓 /word/templates/quote.xlsx.bin.gz
+15:50:27 離線時想抓 /word/templates/minutes.docx.bin.gz
+15:50:27 離線時想抓 /word/templates/budget.xlsx.bin.gz
+15:50:27 離線時想抓 /word/templates/blank.pptx.bin.gz
+15:50:27 離線時想抓 /word/templates/pitch.pptx.bin.gz
+15:50:27 離線時想抓 /word/templates/memo.webp
+15:50:27 離線時想抓 /word/templates/resume.webp
+15:50:27 離線時想抓 /word/templates/resume.docx.bin.gz
+15:50:27 離線時想抓 /word/templates/quote.webp
+15:50:27 離線時想抓 /word/templates/minutes.webp
+15:50:27 離線時想抓 /word/templates/budget.webp
+15:50:27 離線時想抓 /word/templates/pitch.webp
+15:50:27 離線時想抓 /word/manifest.webmanifest
+15:50:27 離線時想抓 /word/app/home.js
+15:50:27 離線時想抓 /word/app/app.css
+15:50:28 離線時想抓 /word/app/editor.js
+15:50:28 離線時想抓 /word/sw.js
+15:50:28 離線時想抓 /word/sw-engine.js
+15:50:28 離線時想抓 /word/app/editor.js
+15:50:28 離線時想抓 /word/app/convert.js
+15:50:28 離線時想抓 /word/app/formats.js
+15:50:34.885 app 首頁 warn：【步驟】載入備用的 slide
+15:50:37.276 app 首頁 warn：【步驟】備用的好了
+15:50:40.375 app 首頁 touchstart path# 
+15:50:40.438 app 首頁 touchend path# 
+15:50:40.476 app 首頁 mousedown path# 
+15:50:40.649 app 首頁 warn：【步驟】檔名 未命名文件 2.docx
+15:50:40.620 app 首頁 warn：【步驟】範本 150310
+15:50:46.017 app 編輯器 focusin DIV#editor_sdk 
+15:50:40.484 app 首頁 click path# 
+15:50:40.654 app 首頁 warn：【步驟】可以載入編輯器
+15:50:40.486 app 首頁 warn：【步驟】按下 blank.docx controller=activated
+15:50:40.609 app 首頁 warn：【步驟】範本有回應 200
+15:50:52.965 app 編輯器 focusout DIV#editor_sdk 
+15:50:53.146 app 編輯器 focusin TEXTAREA#area_id 
+15:50:53.440 app 首頁 warn：【步驟】開好了
+15:50:53.446 app 編輯器 focusout TEXTAREA#area_id 
+15:50:55.305 app 首頁 warn：【心跳】隔了 3161
+15:50:55.321 app 編輯器 selectionchange None undefined# active=
+15:50:58.668 app 編輯器 focusin DIV#editor_sdk 
+15:51:16.070 app 編輯器 focusout DIV#editor_sdk 
+15:51:16.085 app 編輯器 touchstart CANVAS#id_viewer_overlay 
+15:51:16.187 app 編輯器 touchend CANVAS#id_viewer_overlay 
+15:51:16.228 app 編輯器 mousedown CANVAS#id_viewer_overlay 
+15:51:16.248 app 編輯器 focusout DIV#editor_sdk 
+15:51:16.354 app 編輯器 focusin TEXTAREA#area_id 
+15:51:16.357 app 編輯器 click CANVAS#id_viewer_overlay 
+15:51:16.363 app 編輯器 focusout TEXTAREA#area_id 
+15:51:16.365 app 編輯器 focusout DIV#editor_sdk 
+15:51:16.373 app 編輯器 focusin TEXTAREA#area_id 
+15:51:16.379 app 編輯器 selectionchange Caret DIV#area_id_parent active=area_id
+15:51:32.656 app 首頁 touchend svg# 
+15:51:33.248 app 首頁 click svg# 
+15:51:32.649 app 首頁 touchstart svg# 
+15:51:32.650 app 編輯器 selectionchange None undefined# active=
+15:51:33.240 app 首頁 mousedown svg# 
+15:51:32.646 app 編輯器 focusout TEXTAREA#area_id 
+15:51:34.741 app 首頁 warn：【步驟】載入備用的 word
+15:51:35.641 app 首頁 warn：【步驟】備用的好了

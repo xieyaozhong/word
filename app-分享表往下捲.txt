@@ -1,0 +1,79 @@
+Attributes: Application, 0x106e3e970, pid: 27284, label: 'Web'
+Element subtree:
+ →Application, 0x106e3e970, pid: 27284, label: 'Web'
+    Window (Main), 0x106e30470, {{0.0, 0.0}, {1024.0, 1366.0}}
+      Other, 0x106e36a80, {{0.0, 0.0}, {1024.0, 1366.0}}
+        Other, 0x106e559e0, {{0.0, 0.0}, {1024.0, 1366.0}}
+          Other, 0x106e3d690, {{0.0, 0.0}, {1024.0, 1366.0}}
+            Other, 0x106e54540, {{0.0, 0.0}, {1024.0, 1366.0}}
+              Other, 0x106d5aba0, {{0.0, 0.0}, {1024.0, 1366.0}}
+                Other, 0x106d5c290, {{0.0, 0.0}, {1024.0, 1366.0}}
+                  Other, 0x106d5c3b0, {{0.0, 0.0}, {2048.0, 2732.0}}
+                    Other, 0x106d59100, {{0.0, 0.0}, {1024.0, 1366.0}}
+                      Other, 0x106d59220, {{0.0, 0.0}, {1024.0, 1366.0}}
+                        Other, 0x106d59340, {{0.0, 0.0}, {1024.0, 1366.0}}, identifier: 'PopoverDismissRegion', label: '關閉彈出式視窗'
+                        Popover, 0x106d45540, {{324.0, 504.0}, {375.0, 358.0}}
+                          Image, 0x106d45660, {{174.0, 354.0}, {675.0, 658.0}}
+                          Other, 0x106d45780, {{324.0, 504.0}, {375.0, 358.0}}
+                            Other, 0x106d62ac0, {{324.0, 504.0}, {375.0, 358.0}}
+                              Other, 0x106d62be0, {{324.0, 504.0}, {375.0, 358.0}}
+                            Other, 0x106d62d00, {{324.0, 504.0}, {375.0, 358.0}}
+                              Other, 0x106d62e20, {{324.0, 504.0}, {375.0, 358.0}}, identifier: 'ActivityListView'
+                                Other, 0x106d62f40, {{324.0, 504.0}, {375.0, 358.0}}, identifier: 'ShareSheet.RemoteContainerView'
+                                  Other, 0x106d63060, {{324.0, 504.0}, {375.0, 358.0}}
+                                    Other, 0x106d63180, {{324.0, 504.0}, {375.0, 358.0}}
+                                      Other, 0x106d632a0, {{324.0, 504.0}, {375.0, 358.0}}
+                                        Other, 0x106d633c0, {{324.0, 504.0}, {375.0, 358.0}}
+                                          Other, 0x106d634e0, {{324.0, 504.0}, {375.0, 358.0}}
+                                            Other, 0x106d63600, {{324.0, 504.0}, {375.0, 358.0}}
+                                              Other, 0x106d63720, {{324.0, 504.0}, {375.0, 358.0}}
+                                                Other, 0x106d63840, {{324.0, 504.0}, {375.0, 358.0}}
+                                                  Other, 0x106d63960, {{324.0, 504.0}, {375.0, 358.0}}
+                                                    Other, 0x106d63a80, {{324.0, 504.0}, {375.0, 358.0}}
+                                                      NavigationBar, 0x106d63ba0, {{324.0, 514.0}, {375.0, 95.5}}, identifier: 'UIActivityContentView'
+                                                        Image, 0x106d63cc0, {{350.5, 530.5}, {63.0, 63.0}}
+                                                        Other, 0x106d63de0, {{428.5, 543.0}, {244.0, 18.0}}, identifier: 'LP.CaptionBar.TopCaption', label: '未命名文件'
+                                                        Other, 0x106d63f00, {{428.5, 561.0}, {244.0, 20.0}}, identifier: 'LP.CaptionBar.BottomCaption', label: 'Word文件 · 40 KB'
+                                                      Other, 0x106d64020, {{324.0, 504.0}, {375.0, 358.0}}
+                                                        Other, 0x106d64140, {{324.0, 504.0}, {375.0, 358.0}}
+                                                          Other, 0x106d64260, {{324.0, 504.0}, {375.0, 358.0}}, identifier: 'shareSheet.activity.contentView'
+                                                            CollectionView, 0x106d64380, {{324.0, 504.0}, {375.0, 358.0}}, identifier: 'activityCollectionView'
+                                                              Other, 0x1090c4c60, {{324.0, 504.0}, {375.0, 358.0}}
+                                                                Other, 0x1090c6c00, {{324.0, 504.0}, {375.0, 160.3}}
+                                                              Other, 0x1090c7ce0, {{324.0, 504.0}, {375.0, 358.0}}
+                                                              ScrollView, 0x106d644a0, {{342.0, 609.5}, {339.0, 118.0}}
+                                                                Cell, 0x106d645c0, {{342.0, 609.5}, {82.0, 117.5}}, identifier: 'shareCell', label: '更多'
+                                                                  Other, 0x106d646e0, {{342.0, 609.5}, {82.0, 117.5}}
+                                                                    Other, 0x106d64800, {{342.0, 696.5}, {82.0, 14.5}}
+                                                                      StaticText, 0x106d64920, {{342.0, 696.5}, {82.0, 14.5}}, identifier: 'cellTitleLabel', label: '更多'
+                                                                      StaticText, 0x106d64a40, {{342.0, 696.5}, {33.0, 30.5}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                                      Other, 0x106d64b60, {{342.0, 696.5}, {82.0, 14.5}}
+                                                                    Image, 0x106d64c80, {{351.5, 625.5}, {63.0, 63.0}}, identifier: 'activityImageView'
+                                                              ScrollView, 0x106d64da0, {{342.0, 728.5}, {339.0, 133.5}}
+                                                                Cell, 0x106d64ec0, {{342.0, 728.5}, {82.0, 133.5}}, identifier: 'actionGroupCell', label: '儲存到檔案'
+                                                                  Other, 0x106d64fe0, {{342.0, 728.5}, {82.0, 133.5}}
+                                                                    Other, 0x106d65100, {{342.0, 815.5}, {82.0, 14.5}}
+                                                                      StaticText, 0x106d65220, {{342.0, 815.5}, {82.0, 14.5}}, identifier: 'cellTitleLabel', label: '儲存到檔案'
+                                                                      StaticText, 0x106d65340, {{342.0, 815.5}, {33.0, 30.5}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                                      Other, 0x106d65460, {{342.0, 815.5}, {82.0, 14.5}}
+                                                                    Other, 0x106d65580, {{350.5, 744.5}, {65.0, 65.0}}
+                                                                    Image, 0x106d656a0, {{361.5, 755.5}, {43.0, 43.0}}, identifier: 'activityImageView'
+                                                              Other, 0x106d657c0, {{350.5, 727.5}, {322.0, 1.0}}, identifier: 'collectionView.footerView'
+                                                            Other, 0x106d658e0, {{350.5, 609.5}, {322.0, 1.0}}
+                                                      Other, 0x106d65a00, {{324.0, 504.0}, {375.0, 358.0}}
+                                                        Other, 0x106d65b20, {{324.0, 504.0}, {375.0, 358.0}}
+                                      Other, 0x106d65c40, {{0.0, 0.0}, {0.0, 0.0}}
+                    Other, 0x106d65d60, {{0.0, 0.0}, {1024.0, 1366.0}}
+                      Other, 0x106d65e80, {{0.0, 0.0}, {1024.0, 1366.0}}
+                        Other, 0x106d65fa0, {{0.0, 0.0}, {1024.0, 1366.0}}
+                    Other, 0x106d660c0, {{0.0, 0.0}, {0.0, 0.0}}
+    Window, 0x106d661e0, {{0.0, 0.0}, {1024.0, 1366.0}}
+      Other, 0x106d66300, {{0.0, 0.0}, {1024.0, 1366.0}}
+        Other, 0x106d66420, {{0.0, 0.0}, {1024.0, 1366.0}}
+Path to element:
+ →Application, 0x106e3e970, pid: 27284, label: 'Web'
+Query chain:
+ →Find: Application 'com.apple.webapp'
+  Output: {
+    Application, 0x106d56760, pid: 27284, label: 'Web'
+  }
